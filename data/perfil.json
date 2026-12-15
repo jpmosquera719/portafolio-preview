@@ -139,7 +139,8 @@
         "local": ""
       },
       "pdf": "",
-      "destacado": false
+      "destacado": false,
+      "sketchfab": "d8f164ac3e304817b44ab38b9da4c5cd"
     },
     {
       "id": "holomedios",
@@ -304,19 +305,19 @@
       "nombre": "Bootcamp de Inteligencia Artificial — nivel básico",
       "entidad": "Talento Tech · MinTIC · U. Tecnológica de Pereira",
       "fecha": "2026-05",
-      "archivo": ""
+      "archivo": "assets/docs/talento-tech-bootcamp-ia.pdf"
     },
     {
       "nombre": "Diseño de Soluciones de Internet de las Cosas",
       "entidad": "SENA",
       "fecha": "2026-04",
-      "archivo": ""
+      "archivo": "assets/docs/sena-iot.pdf"
     },
     {
       "nombre": "Controladores Lógicos Programables PLC I",
       "entidad": "SENA",
       "fecha": "2026-04",
-      "archivo": ""
+      "archivo": "assets/docs/sena-plc-i.pdf"
     },
     {
       "nombre": "Introduction to Parametric Design in Fusion 360 (15 h)",
@@ -334,55 +335,76 @@
       "nombre": "Webinar: Introduction to Bionic Prostheses",
       "entidad": "P4H Bionics Academy",
       "fecha": "2025-07",
-      "archivo": ""
+      "archivo": "assets/docs/p4h-webinar-protesis-bionicas.pdf"
     },
     {
       "nombre": "Prueba de Suficiencia en Idioma Extranjero — inglés B1",
       "entidad": "Universidad del Cauca",
       "fecha": "2025-10",
-      "archivo": ""
+      "archivo": "assets/docs/psi-ingles-b1.pdf"
     },
     {
       "nombre": "Excel Básico",
       "entidad": "Platzi",
       "fecha": "2026-10",
-      "archivo": ""
+      "archivo": "assets/docs/platzi-excel-basico.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     },
     {
       "nombre": "Gestión de Documentos Digitales con Microsoft Word",
       "entidad": "Platzi",
       "fecha": "2026-10",
-      "archivo": ""
+      "archivo": "",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     },
     {
       "nombre": "PowerPoint: Elementos Multimedia",
       "entidad": "Platzi",
       "fecha": "2026-10",
-      "archivo": ""
+      "archivo": "",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     },
     {
       "nombre": "Computación Básica",
       "entidad": "Platzi",
       "fecha": "2026-08",
-      "archivo": ""
+      "archivo": "assets/docs/platzi-computacion-basica.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     },
     {
       "nombre": "Fundamentos de Ingeniería de Software",
       "entidad": "Platzi",
       "fecha": "2026-08",
-      "archivo": ""
+      "archivo": "assets/docs/platzi-ingenieria-software.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     },
     {
       "nombre": "Funciones Matemáticas para Data Science e IA",
       "entidad": "Platzi",
       "fecha": "2026-09",
-      "archivo": ""
+      "archivo": "assets/docs/platzi-funciones-matematicas.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     },
     {
       "nombre": "Cálculo Diferencial para Data Science e IA",
       "entidad": "Platzi",
       "fecha": "2026-09",
-      "archivo": ""
+      "archivo": "assets/docs/platzi-calculo-diferencial.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
+    },
+    {
+      "nombre": "Fundamentos de Matemáticas",
+      "entidad": "Platzi",
+      "fecha": "2026-09",
+      "archivo": "assets/docs/platzi-fundamentos-matematicas.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
+    },
+    {
+      "nombre": "Lenguaje y Notación Matemática",
+      "entidad": "Platzi",
+      "fecha": "2026-09",
+      "archivo": "assets/docs/platzi-notacion-matematica.pdf",
+      "verificar": "https://platzi.com/p/jpmosquera/"
     }
   ],
   "competencias": [

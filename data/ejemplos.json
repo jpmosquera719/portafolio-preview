@@ -1,15 +1,38 @@
 {
-  "_leeme": "Solo se carga con la URL ?demo=1 (por ejemplo http://localhost:8000/?demo=1). Sirve para ver cómo se ve la página con un modelo 3D y un PDF cargados. No se publica nada de aquí: se puede borrar cuando ya haya material real.",
   "proyectos": [
-    { "id": "ejemplo-modelo", "titulo": "EJEMPLO: modelo 3D de prueba", "categoria": "Diseño 3D", "anio": "demo",
+    {
+      "id": "ejemplo-modelo",
+      "titulo": "EJEMPLO: modelo 3D de prueba",
+      "categoria": "Diseño 3D",
+      "anio": "demo",
       "resumen": "Toro generado por código para probar el visor. Se reemplaza por tus modelos .glb reales.",
-      "herramientas": ["glTF"], "imagenes": [], "modelo": "assets/ejemplos/ejemplo-toro.glb",
-      "video": { "youtube": "", "local": "" }, "pdf": "assets/ejemplos/ejemplo.pdf", "destacado": false }
+      "herramientas": [
+        "glTF"
+      ],
+      "imagenes": [],
+      "modelo": "assets/ejemplos/ejemplo-toro.glb",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "assets/ejemplos/ejemplo.pdf",
+      "destacado": false
+    }
   ],
   "certificados": [
-    { "nombre": "EJEMPLO: certificado de prueba", "entidad": "Demo", "fecha": "2026-12", "archivo": "assets/ejemplos/ejemplo.pdf" }
+    {
+      "nombre": "EJEMPLO: certificado de prueba",
+      "entidad": "Demo",
+      "fecha": "2026-12",
+      "archivo": "assets/ejemplos/ejemplo.pdf"
+    }
   ],
   "videos": [
-    { "titulo": "EJEMPLO: video de YouTube", "detalle": "Se pega el enlace o el ID en data/perfil.json", "youtube": "https://www.youtube.com/watch?v=aqz-KE-bpKQ", "local": "" }
+    {
+      "titulo": "EJEMPLO: video de YouTube",
+      "detalle": "Se pega el enlace o el ID en data/perfil.json",
+      "youtube": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "local": ""
+    }
   ]
 }

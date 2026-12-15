@@ -66,7 +66,7 @@ function pintarProyectos() {
   $('#tarjetas').replaceChildren(...lista.map((p) => h('article', { class: 'tarjeta' },
     h('div', { class: 'meta' }, `${p.categoria} · ${p.anio}`), h('h3', {}, p.titulo), h('p', {}, p.resumen),
     h('div', { class: 'acciones' },
-      p.modelo ? h('button', { class: 'btn', type: 'button', onclick: () => { mostrarModelo(p); location.hash = 'modelos'; } }, 'Ver en 3D') : null,
+      (p.modelo || p.sketchfab) ? h('button', { class: 'btn', type: 'button', onclick: () => { mostrarModelo(p); location.hash = 'modelos'; } }, 'Ver en 3D') : null,
       (idYoutube(p.video.youtube) || p.video.local) ? h('button', { class: 'btn', type: 'button', onclick: () => abrirDialogo(videoNodo(p.titulo, p.video)) }, 'Ver video') : null,
       p.pdf ? h('button', { class: 'btn', type: 'button', onclick: () => abrirDialogo(h('iframe', { src: p.pdf, title: p.titulo })) }, 'Ver PDF') : null),
     h('div', { class: 'etiquetas' }, p.herramientas.map((t) => h('span', {}, t))))));
@@ -83,16 +83,22 @@ pintarFiltros(); pintarProyectos();
 let modeloCargado = null;
 async function mostrarModelo(p) {
   const visor = $('#visor');
+  const marcar = () => $$('#lista-modelos button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
+  if (p.sketchfab && !p.modelo) { // modelo alojado en Sketchfab: se incrusta (no pesa nada en el sitio)
+    const uid = encodeURIComponent(p.sketchfab);
+    visor.replaceChildren(h('iframe', { title: `Modelo 3D: ${p.titulo}`, src: `https://sketchfab.com/models/${uid}/embed?autospin=0.2&ui_infos=0&ui_watermark=0&dnt=1`, allow: 'autoplay; fullscreen; xr-spatial-tracking', allowfullscreen: true, style: 'width:100%;height:100%;border:0' }));
+    marcar(); return;
+  }
   if (!modeloCargado) modeloCargado = import('../vendor/model-viewer.min.js'); // solo se descarga si alguien lo abre
   await modeloCargado;
   const mv = h('model-viewer', { src: p.modelo, alt: `Modelo 3D: ${p.titulo}`, 'camera-controls': true, 'auto-rotate': true, 'shadow-intensity': '1', exposure: '1', loading: 'eager', 'interaction-prompt': 'auto' });
   visor.replaceChildren(mv);
   $$('#lista-modelos button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
 }
-const conModelo = datos.proyectos.filter((p) => p.modelo);
+const conModelo = datos.proyectos.filter((p) => p.modelo || p.sketchfab);
 $('#lista-modelos').append(...datos.proyectos.filter((p) => ['Diseño 3D', 'Electrónica e IoT'].includes(p.categoria)).map((p) => h('li', {},
-  h('button', { type: 'button', 'data-id': p.id, 'aria-pressed': 'false', disabled: p.modelo ? null : true, onclick: () => mostrarModelo(p) },
-    h('span', {}, p.titulo), h('small', {}, p.modelo ? 'Girar' : 'Próximamente')))));
+  h('button', { type: 'button', 'data-id': p.id, 'aria-pressed': 'false', disabled: (p.modelo || p.sketchfab) ? null : true, onclick: () => mostrarModelo(p) },
+    h('span', {}, p.titulo), h('small', {}, (p.modelo || p.sketchfab) ? 'Girar' : 'Próximamente')))));
 if (conModelo.length) mostrarModelo(conModelo[0]);
 else $('#visor').append(h('p', { class: 'vacio' }, 'Los modelos 3D interactivos se están preparando: pronto podrás girarlos y acercarte a cada detalle.'));
 
@@ -124,9 +130,10 @@ function pintarCerts() {
   const lista = datos.certificados.filter((c) => entActiva === 'Todos' || c.entidad.startsWith(entActiva));
   $('#certs').replaceChildren(...lista.map((c) => h('li', {},
     h('div', {}, h('b', {}, c.nombre), h('small', {}, `${c.entidad} · ${c.fecha}`)),
+    h('div', { class: 'acciones' }, c.verificar ? h('a', { class: 'btn', href: c.verificar, target: '_blank', rel: 'noopener' }, 'Verificar') : null,
     c.archivo
       ? h('button', { class: 'btn', type: 'button', onclick: () => abrirDialogo(/\.pdf($|\?)/i.test(c.archivo) ? h('iframe', { src: c.archivo, title: c.nombre }) : h('img', { src: c.archivo, alt: c.nombre })) }, 'Ver')
-      : h('a', { class: 'btn', href: P.drive, target: '_blank', rel: 'noopener' }, 'En Drive'))));
+      : h('small', {}, 'Próximamente')))));
 }
 function pintarFiltrosCert() {
   $('#cert-filtros').replaceChildren(...entidades.map((e) => chip(e, e === entActiva, () => { entActiva = e; pintarFiltrosCert(); pintarCerts(); })));
