@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juan Pablo Mosquera Pascuas · Automatización con IA, IoT y 3D</title>
+  <meta name="description" content="Portafolio de Juan Pablo Mosquera Pascuas: automatización con IA, IoT con Arduino y ESP32, diseño y animación 3D, y docencia en informática.">
+  <meta name="robots" content="noindex"><!-- quitar al publicar el sitio definitivo -->
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0c10'/%3E%3Cg fill='%2376dcc8'%3E%3Ccircle cx='4' cy='4' r='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.4'/%3E%3Ccircle cx='12' cy='4' r='.8'/%3E%3Ccircle cx='4' cy='12' r='.8'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <canvas id="nube" aria-hidden="true"></canvas>
+
+  <header class="barra">
+    <a class="marca" href="#inicio" aria-label="Inicio"><span>JP</span></a>
+    <nav aria-label="Principal">
+      <a href="#perfil">Perfil</a><a href="#experiencia">Experiencia</a><a href="#proyectos">Proyectos</a>
+      <a href="#modelos">Modelos 3D</a><a href="#videos">Videos</a><a href="#certificados">Certificados</a><a href="#contacto">Contacto</a>
+    </nav>
+    <button class="mov" id="btn-mov" type="button" aria-pressed="false">Reducir movimiento</button>
+  </header>
+
+  <main id="contenido">
+    <!-- Cada .escenario es el "lugar" donde la nube de puntos toma forma (data-forma). -->
+    <section id="inicio" class="portada">
+      <div class="escenario" data-forma="esfera"><p class="fig"></p></div>
+      <div class="portada-texto">
+        <p class="sobre">Portafolio</p>
+        <h1 id="h-nombre">Juan Pablo<br>Mosquera</h1>
+        <p class="titular" id="h-titular"></p>
+        <a class="enlace" href="#proyectos">Ver proyectos ↓</a>
+      </div>
+    </section>
+
+    <section id="perfil" class="sala">
+      <div class="cab"><p class="num">01 · Perfil</p><h2>Tecnología para que <em>la vida</em> sea mejor</h2></div>
+      <div class="dos">
+        <div class="texto" id="perfil-texto"></div>
+        <div class="escenario" data-forma="texto"><p class="fig"></p></div>
+      </div>
+      <ul class="datos" id="perfil-datos"></ul>
+    </section>
+
+    <section id="experiencia" class="sala">
+      <div class="cab"><p class="num">02 · Experiencia</p><h2>Mi camino <em>haciendo</em> y enseñando</h2></div>
+      <div class="escenario ancho" data-forma="tiempo"><p class="fig"></p></div>
+      <ol class="lista-exp" id="exp-lista"></ol>
+    </section>
+
+    <section id="proyectos" class="sala">
+      <div class="cab"><p class="num">03 · Proyectos</p><h2>Lo que he <em>construido</em></h2></div>
+      <div class="escenario ancho" data-forma="constelacion"><p class="fig"></p></div>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar proyectos"></div>
+      <div class="tarjetas" id="tarjetas"></div>
+    </section>
+
+    <section id="modelos" class="sala">
+      <div class="cab"><p class="num">04 · Modelos 3D</p><h2>Míralos <em>girar</em> en tiempo real</h2></div>
+      <div class="visor-fila">
+        <div class="visor" id="visor" aria-live="polite"></div>
+        <div>
+          <div class="escenario" data-forma="nudo"><p class="fig"></p></div>
+          <ul class="lista-modelos" id="lista-modelos"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="videos" class="sala">
+      <div class="cab"><p class="num">05 · Videos</p><h2>Animaciones y <em>recorridos</em></h2></div>
+      <div class="escenario ancho corto" data-forma="enjambre"><p class="fig"></p></div>
+      <div class="rejilla-videos" id="videos-rejilla"></div>
+    </section>
+
+    <section id="certificados" class="sala">
+      <div class="cab"><p class="num">06 · Formación</p><h2>Certificados <em>verificables</em></h2></div>
+      <div class="dos">
+        <div class="temp">
+          <div class="escenario" data-forma="reticula"><p class="fig"></p></div>
+          <label for="temperatura" class="temp-eti">Temperatura <output id="temp-valor">T = 0,08</output></label>
+          <input id="temperatura" type="range" min="0" max="100" value="8" aria-describedby="temp-ayuda">
+          <p class="nota" id="temp-ayuda">Mueve el control: la retícula se desordena con el ruido y vuelve a su forma al enfriarla.</p>
+        </div>
+        <div>
+          <div class="chips" id="cert-filtros" role="group" aria-label="Filtrar certificados"></div>
+          <ul class="certs" id="certs"></ul>
+        </div>
+      </div>
+      <div class="competencias" id="competencias"></div>
+    </section>
+
+    <section id="contacto" class="sala">
+      <div class="cab"><p class="num">07 · Contacto</p><h2>Hablemos de <em>tu idea</em></h2></div>
+      <div class="dos">
+        <div class="escenario" data-forma="hola"><p class="fig"></p></div>
+        <ul class="contacto" id="contacto-lista"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie"><p>© <span id="anio"></span> Juan Pablo Mosquera Pascuas · Hecho a mano, sin librerías de partículas.</p></footer>
+
+  <dialog id="dlg" aria-label="Documento">
+    <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>
+    <div id="dlg-cuerpo"></div>
+  </dialog>
+</body>
+</html>

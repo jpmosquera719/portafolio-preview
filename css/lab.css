@@ -1,0 +1,27 @@
+/* Laboratorio de partículas: escenario a la izquierda, controles a la derecha. */
+body.lab { overflow: hidden; }
+.lab-cuerpo { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+.lab-escena { position: relative; display: grid; place-items: stretch; padding: 24px; }
+.lab-escena .escenario { aspect-ratio: auto; min-height: 0; height: 100%; }
+.lab-ayuda { position: absolute; left: 28px; bottom: 14px; margin: 0; font-size: 13px; color: var(--tenue); }
+.lab-panel { overflow: auto; padding: 22px 20px 30px; background: #0a0c10ee; border-left: 1px solid var(--linea); }
+.lab-panel h1 { font-size: 22px; letter-spacing: -.02em; margin: 0 0 6px; line-height: 1.1; }
+.lab-panel fieldset { border: 1px solid var(--linea); border-radius: 12px; margin: 14px 0; padding: 8px 14px 14px; }
+.lab-panel legend { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); padding: 0 6px; }
+.lab-panel label { display: block; font-size: 14px; margin-top: 12px; }
+.lab-panel label output { float: right; font: 12.5px ui-monospace, Consolas, monospace; color: var(--acento); }
+.lab-panel input[type=range], .lab-panel select, .lab-panel input[type=text], .lab-panel input[type=file] { display: block; width: 100%; margin-top: 6px; }
+.lab-panel select, .lab-panel input[type=text] { background: var(--panel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 8px; padding: 8px 10px; font: inherit; }
+.lab-panel small { display: block; color: var(--tenue); font-size: 12.5px; line-height: 1.35; margin-top: 4px; }
+.lab-panel .check { display: flex; align-items: center; gap: 8px; }
+.lab-panel .check input { margin: 0; }
+.lab-panel .btn { margin-top: 12px; width: 100%; padding: 10px; }
+.estado { font: 12.5px ui-monospace, Consolas, monospace; color: var(--tenue); margin: 8px 0 0; }
+#config { background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 10px; font-size: 12px; white-space: pre-wrap; margin: 12px 0 0; color: #cfcec8; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  body.lab { overflow: auto; }
+  .lab-cuerpo { grid-template-columns: 1fr; height: auto; }
+  .lab-escena { height: 60vh; }
+  .lab-panel { border-left: 0; border-top: 1px solid var(--linea); }
+}

@@ -1,0 +1,457 @@
+{
+  "persona": {
+    "nombre": "Juan Pablo Mosquera Pascuas",
+    "corto": "JP",
+    "titular": "Automatización con IA · IoT · Diseño y animación 3D · Docencia",
+    "ubicacion": "Medellín, Antioquia, Colombia",
+    "correo": "jpmosquera@unicauca.edu.co",
+    "linkedin": "https://www.linkedin.com/in/juanpablomosquerapascuas/",
+    "drive": "https://drive.google.com/drive/folders/1d1Y7wUqMGB9nWf-Uywd2UL3WEYTgxzbX",
+    "resumen": [
+      "Licenciado en Educación Física (Universidad del Cauca). Uso tecnología e inteligencia artificial para crear soluciones que mejoren la calidad de vida, automatizo tareas repetitivas y combino tecnología con movimiento humano.",
+      "Durante más de tres años hice apoyo docente en una institución educativa, donde enseñé educación física, informática y robótica con aprendizaje por proyectos (ABP). Después trabajé como desarrollador y analista de automatizaciones con IA: con n8n, APIs y Claude Code creé agentes de voz, chatbots y tableros de métricas.",
+      "Desarrollo IoT con Arduino y ESP32 y diseño y animo en 3D con Blender, Fusion 360 y Adobe. Sigo formándome: bootcamp de IA del MinTIC, cursos del SENA en IoT y PLC y una Beca Premium del 90 % de la P4H Bionics Academy para diseñar prótesis biónicas."
+    ]
+  },
+  "experiencia": [
+    {
+      "id": "mystore-analista",
+      "corto": "My Store · analista",
+      "cargo": "Analista de Automatizaciones e IA Junior",
+      "org": "My Store Digital",
+      "lugar": "Itagüí, Antioquia · Híbrido",
+      "desde": "2026-07",
+      "hasta": "2026-09",
+      "periodo": "07/2026 – 09/2026",
+      "logros": [
+        "Revisé el trabajo del equipo, documenté procesos, identifiqué qué automatizar y enseñé a los usuarios.",
+        "Construí automatizaciones (RPA) con n8n y APIs; coordiné la captura de grandes volúmenes de datos con Claude Code e IA local (Whisper), con pruebas para verificar y completar la información."
+      ]
+    },
+    {
+      "id": "mystore-dev",
+      "corto": "My Store · desarrollo",
+      "cargo": "Desarrollador de Software y Automatizaciones",
+      "org": "My Store Digital",
+      "lugar": "Itagüí, Antioquia",
+      "desde": "2025-09",
+      "hasta": "2026-06",
+      "periodo": "09/2025 – 06/2026",
+      "logros": [
+        "Asistentes de IA para atender clientes por llamada y por chat (Vapi, ElevenLabs, n8n).",
+        "MVP de un sistema web, clasificación automática de documentos con IA, tableros de métricas y un agente interno para consultar y registrar información.",
+        "Integración por APIs y webhooks y de varios modelos de IA con OpenRouter; pruebas de los flujos y corrección de fallas."
+      ]
+    },
+    {
+      "id": "colegio",
+      "corto": "Colegio · apoyo docente",
+      "cargo": "Apoyo docente, práctica profesional",
+      "org": "Institución Educativa Carlos M. Simmonds",
+      "lugar": "Popayán, Cauca",
+      "desde": "2022-04",
+      "hasta": "2025-06",
+      "periodo": "04/2022 – 06/2025",
+      "logros": [
+        "Enseñé educación física, tecnología, informática y robótica de segundo a quinto y de noveno a once; adapté Arduino y microcontroladores con Scratch a su nivel.",
+        "Planeación por proyectos (ABP): juegos en Scratch para eventos, planos en 3D para gestionar recursos y gestión ante la alcaldía para el parque.",
+        "Ofimática (Word, PowerPoint, Excel), software educativo y mantenimiento de los computadores; grabación y edición de video de eventos."
+      ]
+    },
+    {
+      "id": "cda",
+      "corto": "CDA · soporte técnico",
+      "cargo": "Apoyo técnico y servicios generales (ocasional)",
+      "org": "CDA Diagnostimotos SAS",
+      "lugar": "Popayán",
+      "desde": "2021-02",
+      "hasta": "2022-12",
+      "periodo": "02/2021 – 12/2022",
+      "logros": [
+        "Soporte técnico de equipos de cómputo: diagnóstico, reparación, formateo, instalación de programas y mantenimiento preventivo; apoyo a usuarios con Excel."
+      ]
+    },
+    {
+      "id": "parcela",
+      "corto": "Parcela · serv. generales",
+      "cargo": "Servicios generales (ocasional)",
+      "org": "Parcelación San Sebastián",
+      "lugar": "Popayán",
+      "desde": "2020-06",
+      "hasta": "2021-12",
+      "periodo": "06/2020 – 12/2021",
+      "logros": []
+    }
+  ],
+  "proyectos": [
+    {
+      "id": "valvula-piscicultura",
+      "titulo": "Válvula automática para piscicultura",
+      "categoria": "Diseño 3D",
+      "anio": "08/2025 – actualidad",
+      "resumen": "Renovar el agua y manejar los desechos de los peces de forma automática, para producir más trucha en menos espacio. Válvula de bola de PVC accionada por un servomotor y controlada por IoT.",
+      "herramientas": [
+        "Fusion 360",
+        "Arduino",
+        "IoT"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": true
+    },
+    {
+      "id": "protesis-mano",
+      "titulo": "Prótesis de mano (P4H Bionics Academy)",
+      "categoria": "Diseño 3D",
+      "anio": "En curso",
+      "resumen": "Con la Beca Premium del 90 % modelé en Fusion 360 dos ensamblajes de prótesis de mano, con el objetivo de ayudar a personas con discapacidad.",
+      "herramientas": [
+        "Fusion 360",
+        "Diseño paramétrico"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": true
+    },
+    {
+      "id": "parque-huerta",
+      "titulo": "Parque de entrenamiento y huerta escolar",
+      "categoria": "Diseño 3D",
+      "anio": "2022 – 2025",
+      "resumen": "Gimnasio al aire libre de 123 m² diseñado en 3D con Blender para el colegio, con documentación y presentación de la propuesta a la institución.",
+      "herramientas": [
+        "Blender"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": false
+    },
+    {
+      "id": "holomedios",
+      "titulo": "Piloto de publicidad holográfica",
+      "categoria": "Diseño 3D",
+      "anio": "2019 – 2020",
+      "resumen": "Seleccionado entre varios diseñadores tras una prueba de recreación 3D. Durante unos seis meses creé en Blender contenido 3D futurista: animación de producto, esferas y hologramas.",
+      "herramientas": [
+        "Blender"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": true
+    },
+    {
+      "id": "clioscopio",
+      "titulo": "Video de introducción 3D — Clioscopio",
+      "categoria": "Diseño 3D",
+      "anio": "2021",
+      "resumen": "Voluntariado en la Universidad del Cauca: video animado en 3D de introducción del proyecto digital, con Blender y Adobe.",
+      "herramientas": [
+        "Blender",
+        "Adobe"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": false
+    },
+    {
+      "id": "hidroponia",
+      "titulo": "Cultivo hidropónico automatizado",
+      "categoria": "Electrónica e IoT",
+      "anio": "2025",
+      "resumen": "Sistema para cultivar plantas con agua y alimentar peces con menos trabajo manual: Arduino y ESP32 con sensores, pantalla, servomotor, ESP32-CAM y dispensador de alimento. Modelado antes en Blender.",
+      "herramientas": [
+        "Arduino",
+        "ESP32",
+        "Blender"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": true
+    },
+    {
+      "id": "mqtt-ubidots",
+      "titulo": "Datos por MQTT a la nube — dashboard en Ubidots",
+      "categoria": "Electrónica e IoT",
+      "anio": "2026",
+      "resumen": "Curso SENA: configuré un dispositivo en Ubidots, publiqué mediciones en JSON por MQTT con MQTTX y construí un dashboard con histórico.",
+      "herramientas": [
+        "MQTT",
+        "Ubidots",
+        "JSON"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": false
+    },
+    {
+      "id": "tesis",
+      "titulo": "Trabajo de grado: carga interna y externa en bailarines de salsa cabaret",
+      "categoria": "Datos y estadística",
+      "anio": "2023 – 09/2025",
+      "resumen": "Estudio de caso en equipo; mi mayor aporte fue el análisis cuantitativo: 36 variables en JASP con correlaciones de Kendall, ANOVA de medidas repetidas y bootstrap.",
+      "herramientas": [
+        "JASP",
+        "Polar H7",
+        "GPS"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": false
+    },
+    {
+      "id": "conconi",
+      "titulo": "Automatización del Test de Conconi en Excel",
+      "categoria": "Datos y estadística",
+      "anio": "2021 – 2022",
+      "resumen": "Mejora de una hoja de un docente: el procedimiento pasó de unas 2 horas de explicación a unos 2 minutos, con curva, umbral y zonas que se actualizan solos.",
+      "herramientas": [
+        "Excel"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": false
+    },
+    {
+      "id": "ia-asistentes",
+      "titulo": "Asistentes de IA y automatizaciones",
+      "categoria": "IA y automatización",
+      "anio": "2025 – 2026",
+      "resumen": "Agentes de voz y chatbots, clasificación de documentos con IA, tableros de métricas y flujos con n8n, APIs y webhooks. (Descripción general: el detalle de los clientes es confidencial.)",
+      "herramientas": [
+        "n8n",
+        "Claude Code",
+        "Vapi",
+        "ElevenLabs",
+        "OpenRouter"
+      ],
+      "imagenes": [],
+      "modelo": "",
+      "video": {
+        "youtube": "",
+        "local": ""
+      },
+      "pdf": "",
+      "destacado": true
+    }
+  ],
+  "videos": [
+    {
+      "titulo": "Introducción 3D — Clioscopio",
+      "detalle": "Blender · 12 s",
+      "youtube": "",
+      "local": ""
+    },
+    {
+      "titulo": "Holomedios — recreación vs. referencia",
+      "detalle": "Blender",
+      "youtube": "",
+      "local": ""
+    },
+    {
+      "titulo": "Parque y huerta escolar",
+      "detalle": "Recorrido en Blender",
+      "youtube": "",
+      "local": ""
+    }
+  ],
+  "certificados": [
+    {
+      "nombre": "Bootcamp de Inteligencia Artificial — nivel básico",
+      "entidad": "Talento Tech · MinTIC · U. Tecnológica de Pereira",
+      "fecha": "2026-05",
+      "archivo": ""
+    },
+    {
+      "nombre": "Diseño de Soluciones de Internet de las Cosas",
+      "entidad": "SENA",
+      "fecha": "2026-04",
+      "archivo": ""
+    },
+    {
+      "nombre": "Controladores Lógicos Programables PLC I",
+      "entidad": "SENA",
+      "fecha": "2026-04",
+      "archivo": ""
+    },
+    {
+      "nombre": "Introduction to Parametric Design in Fusion 360 (15 h)",
+      "entidad": "P4H Bionics Academy",
+      "fecha": "2026-03",
+      "archivo": ""
+    },
+    {
+      "nombre": "Select Fusion 360 Topics (7 h)",
+      "entidad": "P4H Bionics Academy",
+      "fecha": "2026-03",
+      "archivo": ""
+    },
+    {
+      "nombre": "Webinar: Introduction to Bionic Prostheses",
+      "entidad": "P4H Bionics Academy",
+      "fecha": "2025-07",
+      "archivo": ""
+    },
+    {
+      "nombre": "Prueba de Suficiencia en Idioma Extranjero — inglés B1",
+      "entidad": "Universidad del Cauca",
+      "fecha": "2025-10",
+      "archivo": ""
+    },
+    {
+      "nombre": "Excel Básico",
+      "entidad": "Platzi",
+      "fecha": "2026-10",
+      "archivo": ""
+    },
+    {
+      "nombre": "Gestión de Documentos Digitales con Microsoft Word",
+      "entidad": "Platzi",
+      "fecha": "2026-10",
+      "archivo": ""
+    },
+    {
+      "nombre": "PowerPoint: Elementos Multimedia",
+      "entidad": "Platzi",
+      "fecha": "2026-10",
+      "archivo": ""
+    },
+    {
+      "nombre": "Computación Básica",
+      "entidad": "Platzi",
+      "fecha": "2026-08",
+      "archivo": ""
+    },
+    {
+      "nombre": "Fundamentos de Ingeniería de Software",
+      "entidad": "Platzi",
+      "fecha": "2026-08",
+      "archivo": ""
+    },
+    {
+      "nombre": "Funciones Matemáticas para Data Science e IA",
+      "entidad": "Platzi",
+      "fecha": "2026-09",
+      "archivo": ""
+    },
+    {
+      "nombre": "Cálculo Diferencial para Data Science e IA",
+      "entidad": "Platzi",
+      "fecha": "2026-09",
+      "archivo": ""
+    }
+  ],
+  "competencias": [
+    {
+      "grupo": "Automatización e IA",
+      "items": [
+        "n8n",
+        "APIs y webhooks",
+        "Claude Code",
+        "Agentes de voz y chatbots",
+        "OpenRouter",
+        "Whisper",
+        "Ingeniería de prompts"
+      ]
+    },
+    {
+      "grupo": "Electrónica e IoT",
+      "items": [
+        "Arduino",
+        "ESP32",
+        "Sensores y servomotores",
+        "PLC",
+        "MQTT"
+      ]
+    },
+    {
+      "grupo": "Diseño 3D y multimedia",
+      "items": [
+        "Blender",
+        "Autodesk Fusion 360",
+        "Photoshop",
+        "Premiere Pro",
+        "After Effects"
+      ]
+    },
+    {
+      "grupo": "Oficina y datos",
+      "items": [
+        "Microsoft Office y 365",
+        "Excel (dashboards)",
+        "Google Workspace",
+        "JASP"
+      ]
+    },
+    {
+      "grupo": "Docencia",
+      "items": [
+        "Aprendizaje por proyectos (ABP)",
+        "Scratch y robótica educativa",
+        "Google Classroom",
+        "Evaluación por período"
+      ]
+    }
+  ],
+  "formacion": [
+    {
+      "titulo": "Licenciatura en Educación Básica con énfasis en Educación Física, Recreación y Deportes",
+      "org": "Universidad del Cauca, Popayán",
+      "anio": "2025"
+    }
+  ],
+  "idiomas": [
+    {
+      "idioma": "Español",
+      "nivel": "Nativo"
+    },
+    {
+      "idioma": "Inglés",
+      "nivel": "B1 certificado (PSI, U. del Cauca, oct. 2025)"
+    }
+  ]
+}

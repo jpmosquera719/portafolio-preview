@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratorio de partículas</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a0c10'/%3E%3Cg fill='%2376dcc8'%3E%3Ccircle cx='4' cy='4' r='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.4'/%3E%3Ccircle cx='12' cy='4' r='.8'/%3E%3Ccircle cx='4' cy='12' r='.8'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <script type="module" src="js/lab.js"></script>
+</head>
+<body class="lab">
+  <canvas id="nube" aria-hidden="true"></canvas>
+  <div class="lab-cuerpo">
+    <section class="lab-escena" aria-label="Escenario">
+      <div class="escenario" id="escena"><p class="fig" id="fig"></p></div>
+      <p class="lab-ayuda">Mueve el puntero sobre las partículas (las empuja) y haz clic en un espacio vacío (onda).</p>
+    </section>
+
+    <aside class="lab-panel" aria-label="Controles">
+      <h1>Laboratorio de partículas</h1>
+      <p class="nota">Cada control cambia el motor en vivo. Cuando algo te guste, pulsa <b>Copiar configuración</b> y pégamelo.</p>
+
+      <fieldset>
+        <legend>1 · Figura</legend>
+        <label>Figura
+          <select id="figura">
+            <option value="esfera">Esfera (globo)</option>
+            <option value="engranaje">Engranaje</option>
+            <option value="texto">Texto</option>
+            <option value="imagen">Imagen / logo (tu archivo)</option>
+            <option value="nudo">Nudo 3D</option>
+            <option value="reticula">Retícula (obedece temperatura)</option>
+            <option value="tiempo">Línea de tiempo (datos)</option>
+            <option value="constelacion">Constelaciones (datos)</option>
+            <option value="enjambre">Enjambre (sin forma)</option>
+          </select>
+        </label>
+        <label id="fila-texto" hidden>Texto <input id="texto" type="text" value="JP" maxlength="24"></label>
+        <label id="fila-dientes" hidden>Dientes <output id="o-dientes">14</output><input id="dientes" type="range" min="6" max="40" value="14"></label>
+        <label id="fila-imagen" hidden>Imagen <input id="imagen" type="file" accept="image/*"><small>Se queda en tu navegador, no se sube a ningún lado. Funciona mejor con fondo claro o transparente y figura oscura (o marca «invertir»).</small></label>
+        <label id="fila-invertir" class="check" hidden><input id="invertir" type="checkbox"> Invertir claro/oscuro</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2 · Cantidad y tamaño</legend>
+        <label>Partículas <output id="o-n">20.000</output><input id="n" type="range" min="0" max="100" value="45"><small>Más puntos = figura más detallada, pero más trabajo para la tarjeta gráfica y menos fluidez en celulares.</small></label>
+        <label>Tamaño del punto <output id="o-tam">1,0×</output><input id="tam" type="range" min="40" max="300" value="100"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>3 · Transición</legend>
+        <label>Tipo
+          <select id="modo"><option value="0">Barrido (izquierda → derecha)</option><option value="1">Radial (del centro hacia afuera)</option><option value="2">Aleatoria (todos a la vez)</option></select>
+        </label>
+        <label>Duración <output id="o-duracion">2,4 s</output><input id="duracion" type="range" min="3" max="80" value="24"></label>
+        <label>Ancho del frente <output id="o-banda">0,35</output><input id="banda" type="range" min="5" max="100" value="35"><small>Bajo = los puntos salen casi juntos (tajante). Alto = salen escalonados (suave).</small></label>
+        <label>Dispersión en vuelo <output id="o-vuelo">24 px</output><input id="vuelo" type="range" min="0" max="120" value="24"><small>Cuánto se «sueltan» los puntos mientras viajan.</small></label>
+        <button id="repetir" type="button" class="btn">▶ Ver la transición (ida y vuelta)</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>4 · Movimiento continuo y desorden</legend>
+        <label>Respiración (ruido) <output id="o-respira">2,4 px</output><input id="respira" type="range" min="0" max="120" value="24"><small>El ruido que mantiene viva la figura una vez formada.</small></label>
+        <label>Temperatura <output id="o-temp">0,00</output><input id="temp" type="range" min="0" max="100" value="0"><small>Desordena las figuras que obedecen la temperatura.</small></label>
+        <label class="check"><input id="forzarTemp" type="checkbox"> Que todas las figuras obedezcan la temperatura</label>
+        <label>Giro en el plano <output id="o-giro">0,35 rad/s</output><input id="giro" type="range" min="-100" max="100" value="35"><small>Solo figuras que giran en el plano (engranaje).</small></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>5 · Interacción</legend>
+        <label>Fuerza del puntero <output id="o-empuje">1,0</output><input id="empuje" type="range" min="0" max="40" value="10"></label>
+        <label>Radio del puntero <output id="o-radio">140 px</output><input id="radio" type="range" min="30" max="400" value="140"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Estado</legend>
+        <p class="estado"><span id="st-n"></span> · <span id="st-fps"></span></p>
+        <button id="copiar" type="button" class="btn">Copiar configuración</button>
+        <pre id="config" aria-label="Configuración actual"></pre>
+      </fieldset>
+      <p class="nota"><a href="index.html">← Volver al portafolio</a></p>
+    </aside>
+  </div>
+</body>
+</html>
