@@ -55,59 +55,175 @@ export function firma(N, a, px, { img, punto = 2 } = {}) {
   return L.cerrar({ agit: 0.45, leyenda: 'Juan Pablo Mosquera' });
 }
 
-// PROYECTOS · 1) "Diseño 3D" con volumen: cara de adelante, cara de atrás y costados.
-export function texto3D(N, a, px, { texto = 'Diseño 3D', punto = 2, giro = 4 } = {}) {
+// PROYECTOS · Mini render "low poly": caras con color y luz -> puntos ordenados de atrás hacia adelante,
+// para que la nube se vea como un objeto sólido (no como un contorno transparente).
+const LUZ = [-0.36, 0.66, 0.66];
+const resta = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+const cruz3 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+const largo3 = (p) => Math.hypot(p[0], p[1], p[2]);
+const unit = (p) => { const l = largo3(p) || 1; return [p[0] / l, p[1] / l, p[2] / l]; };
+// Misma transformación que el shader (giro 4): balanceo en Y, leve inclinación y perspectiva.
+const girar = (p, yaw = 0.42) => { const c = Math.cos(yaw), s = Math.sin(yaw), x = p[0] * c + p[2] * s, z = -p[0] * s + p[2] * c; return [x, p[1] * 0.985 - z * 0.17, p[1] * 0.17 + z * 0.985]; };
+const proyectar = (p) => { const v = girar(p), k = 1 / (1 - v[2] * 0.55); return [v[0] * k, v[1] * k, v[2]]; };
+const seVe = (n) => [0.16, 0.42, 0.68].some((y) => girar(n, y)[2] > 0.02); // visible en algún momento del balanceo
+const luzDe = (n, base = 0.42, fuerza = 0.68) => { const v = girar(n); return base + fuerza * Math.max(0, v[0] * LUZ[0] + v[1] * LUZ[1] + v[2] * LUZ[2]); };
+
+// Escribe los puntos en el molde, del más lejano al más cercano.
+function emitir(L, pts, { px, S, paso, estatico }) {
+  pts.forEach((q) => { q.d = girar([q.p[0] * S, q.p[1] * S, q.p[2] * S])[2]; });
+  pts.sort((u, v) => u.d - v.d);
+  const tam = paso * px * 1.75;
+  for (const q of pts) {
+    let p = [q.p[0] * S, q.p[1] * S, q.p[2] * S];
+    if (estatico) { const v = proyectar(p); p = [v[0], v[1], 0]; }
+    if (!L.punto(p[0], p[1], p[2], tam * (q.t || 1))) break;
+    L.pintar(Math.min(255, q.c[0]), Math.min(255, q.c[1]), Math.min(255, q.c[2]));
+  }
+}
+
+// Convierte caras (cuadriláteros) en puntos. tex(u,v) permite "pintar" una cara con un dibujo.
+function deCaras(caras, S, maximo) {
+  const visibles = [];
+  for (const f of caras) {
+    const n = unit(cruz3(resta(f.v[1], f.v[0]), resta(f.v[3], f.v[0])));
+    if (seVe(n)) visibles.push({ ...f, n });
+  }
+  const area = visibles.reduce((s, f) => s + largo3(cruz3(resta(f.v[1], f.v[0]), resta(f.v[3], f.v[0]))) * S * S, 0);
+  let paso = Math.sqrt(area / (maximo * 0.85)), pts;
+  do {
+    pts = [];
+    for (const f of visibles) {
+      const [a0, a1, a2, a3] = f.v, nu = Math.max(2, Math.ceil((largo3(resta(a1, a0)) * S) / paso)), nv = Math.max(2, Math.ceil((largo3(resta(a3, a0)) * S) / paso));
+      const k = f.plano ? 1 : luzDe(f.n);
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+        const u = (i + 0.5) / nu, v = (j + 0.5) / nv;
+        const base = f.tex ? f.tex(u, v) : f.col;
+        if (!base) continue;
+        const borde = !f.sinBorde && (i === 0 || j === 0 || i === nu - 1 || j === nv - 1) ? 1.35 : 1; // arista marcada: estilo low poly
+        const p = [0, 1, 2].map((c) => a0[c] * (1 - u) * (1 - v) + a1[c] * u * (1 - v) + a2[c] * u * v + a3[c] * (1 - u) * v);
+        pts.push({ p, c: [base[0] * k * borde, base[1] * k * borde, base[2] * k * borde] });
+      }
+    }
+    paso *= 1.04;
+  } while (pts.length > maximo);
+  return { pts, paso: paso / 1.04 };
+}
+
+// Caja (6 caras) y cilindro (lados + tapa), con las caras orientadas hacia afuera.
+function cajaPoli(cx, cy, cz, w, h, d, col, extra = {}) {
+  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, z0 = cz - d / 2, z1 = cz + d / 2;
+  return [
+    [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]],
+    [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]],
+    [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]],
+  ].map((v, i) => ({ v, col, ...(i === 0 ? extra : {}) }));
+}
+function cilindroPoli(cx, cy, z0, z1, r, col, tapa, lados = 8) {
+  const P = (k, z) => { const an = (k / lados) * Math.PI * 2; return [cx + Math.cos(an) * r, cy + Math.sin(an) * r, z]; };
+  return Array.from({ length: lados }, (_, k) => [{ v: [P(k, z0), P(k + 1, z0), P(k + 1, z1), P(k, z1)], col }, { v: [[cx, cy, z1], P(k, z1), P(k + 1, z1), P(k + 1, z1)], col: tapa, sinBorde: true }]).flat();
+}
+
+// PROYECTOS · 1) "Diseño 3D": letras extruidas sobre el piso de una ventana 3D, con sus ejes.
+export function texto3D(N, a, px, { texto = 'Diseño 3D', estatico = false } = {}) {
   const L = new Molde(N, a, 21), lineas = texto.split('\n');
-  const [c, g] = lienzoDe(1100, lineas.length > 1 ? 760 : 320);
-  g.font = '900 230px "Segoe UI", system-ui, sans-serif';
-  const ancho = Math.max(...lineas.map((l) => g.measureText(l).width)), s = Math.min(230, (230 * 1000) / ancho);
+  const [c, g] = lienzoDe(1200, lineas.length > 1 ? 640 : 300);
+  g.font = '900 250px "Segoe UI", system-ui, sans-serif';
+  const s = Math.min(lineas.length > 1 ? 290 : 250, (250 * 1140) / Math.max(...lineas.map((l) => g.measureText(l).width)));
   g.font = `900 ${s}px "Segoe UI", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  lineas.forEach((l, k) => g.fillText(l, c.width / 2, c.height / 2 + (k - (lineas.length - 1) / 2) * s * 1.1));
-  const fondo = 0.11;                                      // grosor de las letras
-  muestrear(L, c, a, { punto, caja: 0.8, z: (r) => { const u = r(); return u < 0.5 ? { z: fondo, t: 1.25 } : u < 0.66 ? { z: -fondo, t: 0.8 } : { z: (r() - 0.5) * 2 * fondo, t: 0.75 }; } });
-  if (!giro) for (let i = 0; i < L.i; i++) { L.pos[i * 3] += L.pos[i * 3 + 2] * 0.45; L.pos[i * 3 + 1] += L.pos[i * 3 + 2] * 0.3; } // en miniatura: profundidad fija
-  return L.cerrar({ agit: 0.25, giro, leyenda: 'Diseño 3D' });
+  lineas.forEach((l, k) => g.fillText(l, c.width / 2, c.height / 2 + (k - (lineas.length - 1) / 2) * s * 1.05));
+  const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+  const lleno = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[((y | 0) * W + (x | 0)) * 4 + 3] > 120;
+  const S = Math.min(a * (lineas.length > 1 ? 0.74 : 0.72), (0.66 * W) / H), fondo = 0.085, max = Math.min(N, 20000);
+  const hayTexto = (x, y) => [(x + 0.5) * W - 0.5, H / 2 - y * W];             // modelo (ancho = 1) -> píxel del dibujo
+  let paso = Math.sqrt(0.2 * S * S * (H / W) * 4 / max), pts;
+  do {
+    pts = [];
+    const q = paso / S, px2 = q * W;
+    for (let y = -H / W / 2; y < H / W / 2; y += q) for (let x = -0.5; x < 0.5; x += q) {
+      const [ix, iy] = hayTexto(x, y);
+      if (!lleno(ix, iy)) continue;
+      const alto = (y * W) / H + 0.5;                                              // 0 abajo … 1 arriba
+      pts.push({ p: [x, y, fondo], c: [126 + 120 * alto, 205 + 45 * alto, 192 + 52 * alto] }); // cara frontal: degradado menta -> blanco
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {                 // costados: solo en el borde de la letra
+        if (lleno(ix + dx * px2, iy - dy * px2)) continue;
+        const n = [dx, dy, 0];
+        if (!seVe(n)) continue;
+        const k = luzDe(n, 0.5, 0.75);
+        for (let z = -fondo; z < fondo; z += q) pts.push({ p: [x + (dx * q) / 2, y + (dy * q) / 2, z], c: [34 * k + 6, 132 * k + 10, 116 * k + 12] });
+      }
+    }
+    paso *= 1.05;
+  } while (pts.length > max * 0.86);
+  paso /= 1.05;
+  const piso = -(H / W) / 2 - 0.012, fino = 0.0045;                                // piso en perspectiva
+  for (let i = -6; i <= 6; i++) for (let z = -0.2; z <= 0.2; z += fino) pts.push({ p: [i * 0.095, piso, z], c: [52, 84, 90], t: 0.55 });
+  for (let j = -4; j <= 4; j++) for (let x = -0.57; x <= 0.57; x += fino) pts.push({ p: [x, piso, j * 0.05], c: [52, 84, 90], t: 0.55 });
+  const o = [-0.56, piso, 0.14];                                                   // ejes X (rojo), Y (verde), Z (azul)
+  for (let t = 0; t < 0.11; t += 0.0022) { pts.push({ p: [o[0] + t, o[1], o[2]], c: [240, 96, 96], t: 1.2 }); pts.push({ p: [o[0], o[1] + t, o[2]], c: [130, 220, 110], t: 1.2 }); pts.push({ p: [o[0], o[1], o[2] + t], c: [95, 150, 250], t: 1.2 }); }
+  emitir(L, pts.slice(0, N), { px, S, paso, estatico });
+  return L.cerrar({ agit: 0.1, giro: estatico ? 0 : 4, leyenda: 'Diseño 3D · modelado, texturas y animación' });
 }
 
-// PROYECTOS · 2) Placa electrónica low poly (tipo Arduino), hecha con cajas y aros.
-export function placa(N, a, px, { punto = 2, giro = 4 } = {}) {
-  const L = new Molde(N, a, 31), r = L.r;
-  const S = Math.min(0.82, a * 0.78), INC = 0.62, c = Math.cos(INC), s = Math.sin(INC);
-  const P = (u, v, w, t) => L.punto(u * S, (v * c + w * s) * S, (-v * s + w * c) * S, punto * t * 1.55); // placa inclinada hacia atrás
-  const linea = (p, q, t = 1, paso = 0.0085) => { const n = Math.max(2, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / paso)); for (let i = 0; i <= n; i++) P(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, p[2] + (q[2] - p[2]) * i / n, t); };
-  const caja = (cx, cy, w, h, z0, z1, t = 1, relleno = 0) => {
-    const e = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]];
-    e.forEach(([x, y], i) => { const [x2, y2] = e[(i + 1) % 4]; linea([x, y, z1], [x2, y2, z1], t); linea([x, y, z0], [x2, y2, z0], t * 0.6); linea([x, y, z0], [x, y, z1], t * 0.8); });
-    for (let i = 0; i < w * h * relleno; i++) P(cx + (r() - 0.5) * w, cy + (r() - 0.5) * h, z1, t * 0.55);
+// PROYECTOS · 2) Placa tipo Arduino en low poly: tarjeta, puertos, chip, pines, condensadores y LEDs.
+export function placa(N, a, px, { estatico = false } = {}) {
+  const L = new Molde(N, a, 31);
+  const [c, g] = lienzoDe(1000, 740);                                              // serigrafía de la cara superior
+  const AZUL = [0, 138, 146];
+  g.fillStyle = 'rgb(0,138,146)'; g.fillRect(0, 0, 1000, 740);
+  g.strokeStyle = 'rgb(70,190,188)'; g.lineWidth = 9; g.lineJoin = 'round';        // pistas
+  [[[220, 190], [360, 190], [420, 250], [420, 330]], [[260, 560], [420, 560], [500, 500]], [[870, 180], [800, 250], [800, 420], [720, 500]], [[560, 140], [560, 250], [620, 310], [620, 420]], [[300, 330], [350, 380], [350, 470]]]
+    .forEach((p) => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); });
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 120px "Segoe UI", sans-serif'; g.fillText('UNO', 720, 285);
+  g.lineWidth = 16; g.strokeStyle = '#fff'; g.beginPath(); g.arc(470, 280, 46, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(562, 280, 46, 0, Math.PI * 2); g.stroke(); // ∞
+  g.font = '700 34px "Segoe UI", sans-serif'; g.fillText('DIGITAL  PWM~', 640, 120); g.fillText('ANALOG IN', 760, 622);
+  [[60, 60], [940, 70], [940, 690], [300, 690]].forEach(([x, y]) => { g.fillStyle = '#e8e2c8'; g.beginPath(); g.arc(x, y, 34, 0, Math.PI * 2); g.fill(); g.fillStyle = '#04181a'; g.beginPath(); g.arc(x, y, 20, 0, Math.PI * 2); g.fill(); });
+  const d = g.getImageData(0, 0, 1000, 740).data;
+  const serigrafia = (u, v) => { const i = (Math.min(739, ((1 - v) * 740) | 0) * 1000 + Math.min(999, (u * 1000) | 0)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+
+  const PLATA = [196, 202, 210], NEGRO = [46, 50, 58], ORO_P = [226, 182, 64];
+  const caras = [...cajaPoli(0, 0, -0.022, 1.0, 0.74, 0.044, AZUL, { tex: serigrafia, plano: true })];
+  caras.push(...cajaPoli(-0.43, 0.17, 0.065, 0.24, 0.18, 0.13, PLATA), ...cajaPoli(-0.555, 0.17, 0.065, 0.012, 0.13, 0.085, [40, 44, 52]));   // USB y su boca
+  caras.push(...cajaPoli(-0.43, -0.22, 0.055, 0.2, 0.14, 0.11, NEGRO), ...cilindroPoli(-0.45, -0.22, 0.11, 0.125, 0.035, NEGRO, [16, 18, 22]));  // alimentación
+  caras.push(...cajaPoli(0.14, -0.11, 0.048, 0.44, 0.12, 0.066, NEGRO), ...cajaPoli(-0.06, -0.11, 0.084, 0.02, 0.04, 0.004, [120, 124, 132]));   // microcontrolador
+  for (let i = 0; i < 14; i++) { const x = -0.055 + i * 0.03; caras.push(...cajaPoli(x, -0.031, 0.022, 0.013, 0.036, 0.022, PLATA), ...cajaPoli(x, -0.189, 0.022, 0.013, 0.036, 0.022, PLATA)); }
+  caras.push(...cajaPoli(-0.17, 0.1, 0.022, 0.11, 0.11, 0.044, NEGRO), ...cajaPoli(-0.02, 0.03, 0.022, 0.09, 0.045, 0.044, PLATA));             // chip y cristal
+  caras.push(...cajaPoli(0.13, 0.315, 0.045, 0.66, 0.058, 0.09, NEGRO), ...cajaPoli(0.17, -0.315, 0.045, 0.56, 0.058, 0.09, NEGRO));             // tiras de pines
+  for (let i = 0; i < 16; i++) caras.push(...cajaPoli(-0.17 + i * 0.04, 0.315, 0.095, 0.02, 0.02, 0.012, ORO_P, { sinBorde: true }));
+  for (let i = 0; i < 13; i++) caras.push(...cajaPoli(-0.07 + i * 0.04, -0.315, 0.095, 0.02, 0.02, 0.012, ORO_P, { sinBorde: true }));
+  caras.push(...cilindroPoli(-0.23, -0.12, 0, 0.11, 0.045, PLATA, [70, 76, 88]), ...cilindroPoli(-0.23, -0.24, 0, 0.11, 0.045, PLATA, [70, 76, 88]));
+  caras.push(...cajaPoli(0.41, 0.24, 0.018, 0.075, 0.075, 0.036, PLATA), ...cilindroPoli(0.41, 0.24, 0.036, 0.062, 0.022, [200, 50, 50], [240, 90, 80]));  // reset
+  [[0.36, 0.07, [250, 200, 60]], [0.36, 0.02, [90, 230, 110]], [0.44, 0.07, [240, 80, 70]]].forEach(([x, y, col]) => caras.push(...cajaPoli(x, y, 0.012, 0.038, 0.022, 0.022, col, { plano: true })));
+
+  const INC = 0.72, ci = Math.cos(INC), si = Math.sin(INC);                        // se acuesta un poco para ver la cara superior
+  caras.forEach((f) => { f.v = f.v.map(([x, y, z]) => [x, y * ci + z * si, -y * si + z * ci]); });
+  const S = Math.min(a * 0.74, 0.92), { pts, paso } = deCaras(caras, S, Math.min(N, 22000));
+  emitir(L, pts, { px, S, paso, estatico });
+  return L.cerrar({ agit: 0.1, giro: estatico ? 0 : 4, leyenda: 'Electrónica e IoT · placa tipo Arduino' });
+}
+
+// PROYECTOS · 3) Datos: un fajo de hojas; la de encima, escrita en 1 y 0.
+export function hojaBinaria(N, a, px, { estatico = false } = {}) {
+  const L = new Molde(N, a, 41), r = azar(77), W = 620, H = 820, E = 130;           // E = esquina doblada
+  const [c, g] = lienzoDe(W, H);
+  g.fillStyle = 'rgb(238,244,243)'; g.fillRect(0, 0, W, H);
+  const cols = estatico ? 4 : 6, filas = estatico ? 5 : 7;                         // pocos dígitos y grandes: se leen
+  g.fillStyle = 'rgb(6,66,62)'; g.font = `900 ${estatico ? 140 : 104}px Consolas, "Courier New", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) { if (f < 1 && k >= cols - 2) continue; g.fillText(r() < 0.5 ? '0' : '1', (W / cols) * (k + 0.5), (H / filas) * (f + 0.5)); }
+  const d = g.getImageData(0, 0, W, H).data;
+  const tinta = (u, v) => {
+    const x = u * W, y = (1 - v) * H;
+    if (x - (W - E) > y) return null;                                               // triángulo que falta (esquina doblada)
+    const i = (Math.min(H - 1, y | 0) * W + Math.min(W - 1, x | 0)) * 4;
+    return [d[i], d[i + 1], d[i + 2]];
   };
-  const aro = (cx, cy, rad, z, t = 1) => { for (let i = 0; i < 46; i++) { const an = (i / 46) * Math.PI * 2; P(cx + Math.cos(an) * rad, cy + Math.sin(an) * rad, z, t); } };
-  caja(0, 0, 1.0, 0.68, -0.025, 0, 1.25, 4200);                                     // la tarjeta
-  caja(-0.45, 0.17, 0.2, 0.17, 0, 0.11, 1.2, 14000);                                 // puerto USB
-  caja(-0.44, -0.2, 0.17, 0.13, 0, 0.09, 1.1, 9000);                                 // conector de energía
-  caja(0.12, -0.09, 0.42, 0.11, 0.018, 0.065, 1.25, 7000);                           // microcontrolador
-  for (let i = 0; i < 14; i++) { const x = -0.07 + i * 0.029; linea([x, -0.035, 0.035], [x, -0.005, 0], 0.9); linea([x, -0.145, 0.035], [x, -0.175, 0], 0.9); }
-  caja(-0.14, 0.12, 0.11, 0.11, 0, 0.035, 1, 6000);                                  // chip pequeño
-  caja(0.1, 0.285, 0.62, 0.045, 0, 0.06, 1); caja(0.14, -0.285, 0.54, 0.045, 0, 0.06, 1); // tiras de pines
-  for (let i = 0; i < 16; i++) caja(-0.19 + i * 0.038, 0.285, 0.012, 0.012, 0.06, 0.1, 1.2);
-  for (let i = 0; i < 13; i++) caja(-0.1 + i * 0.04, -0.285, 0.012, 0.012, 0.06, 0.1, 1.2);
-  [[-0.24, -0.12], [-0.24, -0.23]].forEach(([x, y]) => { aro(x, y, 0.038, 0, 1); aro(x, y, 0.038, 0.085, 1.3); }); // condensadores
-  [[-0.46, 0.3], [0.46, 0.3], [0.46, -0.3], [-0.2, -0.3]].forEach(([x, y]) => aro(x, y, 0.022, 0.002, 1.1));       // huecos de montaje
-  [[0.34, 0.14], [0.34, 0.09], [0.42, 0.14]].forEach(([x, y]) => { for (let i = 0; i < 40; i++) { P(x + (r() - 0.5) * 0.03, y + (r() - 0.5) * 0.018, 0.012, 1.7); } }); // LED
-  [[[-0.34, 0.17], [-0.22, 0.17], [-0.19, 0.14]], [[-0.14, 0.06], [-0.14, -0.02], [-0.09, -0.07]], [[0.34, -0.09], [0.42, -0.09], [0.42, -0.24]], [[0.2, 0.26], [0.2, 0.1], [0.14, -0.02]]]
-    .forEach((pista) => pista.slice(1).forEach((q, i) => linea([...pista[i], 0.003], [...q, 0.003], 0.6)));
-  return L.cerrar({ agit: 0.2, giro, leyenda: 'Electrónica e IoT · placa tipo Arduino' });
-}
-
-// PROYECTOS · 3) Datos: una hoja con 1 y 0.
-export function hojaBinaria(N, a, px, { punto = 2 } = {}) {
-  const L = new Molde(N, a, 41), [c, g] = lienzoDe(640, 800), r = azar(77);
-  g.strokeStyle = '#000'; g.fillStyle = '#000'; g.lineWidth = 18; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(40, 20); g.lineTo(470, 20); g.lineTo(600, 150); g.lineTo(600, 780); g.lineTo(40, 780); g.closePath(); g.stroke();
-  g.beginPath(); g.moveTo(470, 20); g.lineTo(470, 150); g.lineTo(600, 150); g.stroke();
-  g.font = '800 62px Consolas, "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let f = 0; f < 9; f++) for (let k = 0; k < 9; k++) { if (f < 2 && k > 6) continue; g.fillText(r() < 0.5 ? '0' : '1', 98 + k * 56, 105 + f * 74); }
-  muestrear(L, c, a, { punto });
-  return L.cerrar({ agit: 0.3, leyenda: 'Datos y estadística · 1 y 0' });
+  const w = 0.72, h = (w * H) / W, e = (E / W) * w, x1 = w / 2, y1 = h / 2;
+  const hoja = (dx, dy, dz, col, extra) => ({ v: [[-w / 2 + dx, -h / 2 + dy, dz], [w / 2 + dx, -h / 2 + dy, dz], [w / 2 + dx, h / 2 + dy, dz], [-w / 2 + dx, h / 2 + dy, dz]], col, plano: true, ...extra });
+  const caras = [hoja(0.11, -0.07, -0.16, [84, 122, 120]), hoja(0.055, -0.035, -0.08, [140, 176, 172]), hoja(0, 0, 0, [238, 244, 243], { tex: tinta }),
+    { v: [[x1 - e, y1, 0.004], [x1 - e, y1 - e, 0.05], [x1, y1 - e, 0.004], [x1, y1 - e, 0.004]], col: [150, 196, 188], plano: true }];  // la punta doblada
+  const S = Math.min(a * 0.8, 0.9), { pts, paso } = deCaras(caras, S, Math.min(N, 22000));
+  emitir(L, pts, { px, S, paso, estatico });
+  return L.cerrar({ agit: 0.1, giro: estatico ? 0 : 4, leyenda: 'Datos y estadística · hoja en binario' });
 }
 
 // PROYECTOS · 4) IA y automatización: un bot (como el emoji) y la palabra IA.
@@ -130,19 +246,18 @@ export function bot(N, a, px, { punto = 2 } = {}) {
 // PROYECTOS · "Todos": las cuatro figuras en fila.
 export function cuatroAreas(N, a, px, { punto = 2 } = {}) {
   const partes = [
-    ['Diseño 3D', (n, sa) => texto3D(n, sa, px, { texto: 'Diseño\n3D', punto: punto * 0.85, giro: 0 })],
-    ['Electrónica e IoT', (n, sa) => placa(n, sa, px, { punto: punto * 0.7, giro: 0 })],
-    ['Datos', (n, sa) => hojaBinaria(n, sa, px, { punto: punto * 0.85 })],
+    ['Diseño 3D', (n, sa) => texto3D(n, sa, px, { texto: 'Diseño\n3D', estatico: true })],
+    ['Electrónica e IoT', (n, sa) => placa(n, sa, px, { estatico: true })],
+    ['Datos', (n, sa) => hojaBinaria(n, sa, px, { estatico: true })],
     ['IA y automatización', (n, sa) => bot(n, sa, px, { punto: punto * 0.85 })],
   ];
   const L = new Molde(N, a, 61), cols = a < 1.3 ? 2 : 4, filas = 4 / cols, marcas = [];
-  L.fx = new Float32Array(N);
   partes.forEach(([nombre, hacer], i) => {
     const n = Math.floor(N / 4), sa = (a / cols) / (1 / filas), f = hacer(n, sa * 0.94);
     const cx = -a / 2 + (a / cols) * ((i % cols) + 0.5), cy = 0.5 - (1 / filas) * (Math.floor(i / cols) + 0.5), k = (1 / filas) * 0.9;
     for (let p = 0; p < f.usados; p++) {
       if (!L.punto(cx + f.pos[p * 3] * k, cy + f.pos[p * 3 + 1] * k, 0, f.tam[p])) break;
-      if (f.fx && f.fx[p]) L.latir(f.fx[p]);
+      if (f.color && f.color[p * 4 + 3]) L.pintar(f.color[p * 4], f.color[p * 4 + 1], f.color[p * 4 + 2]);
     }
     marcas.push({ x: cx, y: cy - (0.5 / filas) + 0.01, texto: nombre });
   });

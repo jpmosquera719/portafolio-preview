@@ -140,7 +140,12 @@ function pintarFiltros() {
 }
 pintarFiltros(); pintarProyectos();
 
-// Modelos en 3D: la figura son las barras en partículas; la lista abre lo real de cada proyecto.
+// Modelos en 3D: a la izquierda los planos reales (Sketchfab), a la derecha las barras en partículas.
+const conPlanos = datos.proyectos.find((p) => p.sketchfab);
+if (conPlanos) {
+  $('#visor').append(h('iframe', { title: `Planos en 3D: ${conPlanos.titulo}`, loading: 'lazy', src: `https://sketchfab.com/models/${encodeURIComponent(conPlanos.sketchfab)}/embed?autostart=0&autospin=0.15&ui_infos=0&ui_watermark=0&dnt=1`, allow: 'autoplay; fullscreen; xr-spatial-tracking', allowfullscreen: true }));
+  $('#visor-pie').append(`${conPlanos.titulo} · `, h('a', { href: conPlanos.planos || `https://sketchfab.com/models/${conPlanos.sketchfab}`, target: '_blank', rel: 'noopener' }, 'Abrir los planos en Sketchfab ↗'));
+}
 $('#lista-modelos').append(...datos.proyectos.filter((p) => p.categoria === 'Diseño 3D').map((p) => h('li', {},
   h('div', {}, h('b', {}, p.titulo), h('small', {}, p.anio)),
   h('div', { class: 'acciones' },

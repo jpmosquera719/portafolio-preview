@@ -75,7 +75,7 @@ out float vTam; out float vLuz; out vec4 vCol; out float vAlfa;
 vec3 rotY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}
 vec3 gira(vec3 p,float g){
   if(g>1.5&&g<2.5){ float c=cos(uRoll),s=sin(uRoll); return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z); } // giro 2: en el plano (engranajes, ruedas)
-  if(g>3.5){ vec3 v=rotY(p,0.34+sin(uClock*0.8)*0.24); return vec3(v.x,v.y*0.985-v.z*0.17,v.y*0.17+v.z*0.985); } // giro 4: se balancea
+  if(g>3.5){ vec3 v=rotY(p,0.42+sin(uClock*0.8)*0.26); v=vec3(v.x,v.y*0.985-v.z*0.17,v.y*0.17+v.z*0.985); return vec3(v.xy/(1.0-v.z*0.55),v.z); } // giro 4: se balancea
   float cont=g>2.5?1.0:0.0, k=min(g,1.0);                                                   // giro 3: 3D que además rota solo
   vec3 q=rotY(p,uYaw*k+uRoll*cont); float a=0.38*k,c=cos(a),s=sin(a);                        // giro 1: 3D con el scroll y el puntero
   return vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c);
@@ -124,8 +124,8 @@ void main(){
   float tam=mix(sA*za,sB*zb,t)*(1.0-0.3*temp);
   float entra=1.0;
   if(aFx<0.0){                                   // energía: nace lejos, se acerca en espiral y se funde con la figura
-    float fase=fract(uClock*0.38-aFx), ang=aSeed*47.0+fase*2.4;
-    p+=vec2(cos(ang),sin(ang))*pow(1.0-fase,1.4)*(55.0+120.0*fract(aSeed*13.7))*t;
+    float fase=fract(uClock*0.34-aFx);           // llega desde la derecha (el futuro) por una franja angosta
+    p+=vec2(pow(1.0-fase,1.3)*(14.0+52.0*fract(aSeed*13.7)), sin(aSeed*47.0+fase*7.0)*7.0*(1.0-fase))*t;
     entra=smoothstep(0.0,0.3,fase)*(1.0-smoothstep(0.93,1.0,fase));
   }
   // Nada de puntos menores de ~2 px: al moverse titilan. Se dibujan a 2 px con menos opacidad.

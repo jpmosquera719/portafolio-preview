@@ -234,3 +234,10 @@ dialog::backdrop { background: #000b; }
   .sala .escenario[data-forma="video"] { height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) { .construyendo::after { animation: none; transform: scaleX(.6); } .nitida { transition: none; } }
+
+/* Sección 04: planos reales a la izquierda, barras en partículas a la derecha */
+.modelos-fila { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: start; margin-bottom: 22px; }
+.modelos-fila > * { min-width: 0; }
+.visor-pie { margin: 10px 0 0; font-size: 14px; color: var(--tenue); } .visor-pie a { color: var(--acento); }
+.lista-modelos { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+@media (max-width: 860px) { .modelos-fila { grid-template-columns: 1fr; } .lista-modelos { grid-template-columns: 1fr; } }
