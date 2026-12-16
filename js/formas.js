@@ -18,7 +18,7 @@ export function azar(semilla) {
 const gauss = (r) => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const ORO = Math.PI * (3 - Math.sqrt(5));
 
-class Molde {
+export class Molde {
   constructor(N, a, semilla = 7) {
     this.N = N; this.a = a; this.i = 0; this.r = azar(semilla);
     this.pos = new Float32Array(N * 3); this.tam = new Float32Array(N);
@@ -30,13 +30,15 @@ class Molde {
     this.pos[k * 3] = x; this.pos[k * 3 + 1] = y; this.pos[k * 3 + 2] = z; this.tam[k] = t;
     return true;
   }
+  pintar(r, g, b) { (this.color ||= new Uint8Array(this.N * 4)).set([r, g, b, 255], (this.i - 1) * 4); } // color propio del último punto
+  latir(fase = 1) { (this.fx ||= new Float32Array(this.N))[this.i - 1] = fase; }                        // el último punto late
   cerrar(meta = {}) {
     const { r, a } = this;
     for (let k = this.i; k < this.N; k++) { // polvo invisible
       this.pos[k * 3] = (r() - 0.5) * a; this.pos[k * 3 + 1] = r() - 0.5; this.pos[k * 3 + 2] = 0; this.tam[k] = 0;
     }
     return { pos: this.pos, tam: this.tam, usados: this.i,
-      agit: meta.agit ?? 1, temp: meta.temp ?? 0, giro: meta.giro ?? 0, leyenda: meta.leyenda ?? '', marcas: meta.marcas ?? [] };
+      agit: meta.agit ?? 1, temp: meta.temp ?? 0, giro: meta.giro ?? 0, leyenda: meta.leyenda ?? '', marcas: meta.marcas ?? [], color: this.color || null, fx: this.fx || null };
   }
 }
 const marco = (a, m = 0.08) => ({ w: a - m * 2 * Math.min(1, a), h: 1 - m * 2 });
@@ -113,26 +115,40 @@ function desdeCanvas(L, g, W, H, a, punto, { luz = false, invertir = false, leye
 // ---------------------------------------------------------------------------
 // 4. Línea de tiempo: un punto por mes de experiencia, una fila por cargo (el dato ES la figura).
 //    filas: [{ desde: 'YYYY-MM', hasta: 'YYYY-MM', etiqueta }]
-export function lineaTiempo(N, a, px, { filas, punto = 2 } = {}) {
+export function lineaTiempo(N, a, px, { filas, enCurso = [], punto = 2 } = {}) {
   const L = new Molde(N, a, 718);
   const meses = (s) => { const [y, m] = s.split('-').map(Number); return y * 12 + (m - 1); };
-  const ini = Math.min(...filas.map((f) => meses(f.desde))), fin = Math.max(...filas.map((f) => meses(f.hasta)));
+  const hoy = new Date().getFullYear() * 12 + new Date().getMonth(), FUTURO = enCurso.length ? 7 : 0;
+  const ini = Math.min(...filas.map((f) => meses(f.desde)));
+  const fin = Math.max(...filas.map((f) => meses(f.hasta)), ...enCurso.map(() => hoy + FUTURO));
+  const nFilas = filas.length + enCurso.length;
   const w = a * 0.92, h = 0.8, span = Math.max(1, fin - ini + 1);
-  const paso = Math.min(w / span, h / (filas.length + 0.5));
+  const paso = Math.min(w / span, h / (nFilas + 0.5));
   const x0 = -(span * paso) / 2;
   let total = 0;
   const marcas = [];
+  // El rótulo va sobre la fila; si la fila queda muy a la derecha se alinea por su final, para no salirse.
+  function rotular(f, d, h2, y, extra = '') {
+    const xi = x0 + (d - ini) * paso, xf = x0 + (h2 - ini + 1) * paso, derecha = xi > a * 0.2;
+    marcas.push({ x: derecha ? xf : xi, y: y + 0.055, texto: f.etiqueta + extra, izq: !derecha, der: derecha, icono: f.icono });
+  }
   filas.forEach((f, k) => {
-    const y = h / 2 - (k + 0.5) * (h / filas.length);
+    const y = h / 2 - (k + 0.5) * (h / nFilas);
     for (let m = meses(f.desde); m <= meses(f.hasta); m++) { L.punto(x0 + (m - ini + 0.5) * paso, y, 0, Math.min(punto * 2.1, paso * px * 0.8)); total++; }
-    marcas.push({ x: x0 + (meses(f.desde) - ini) * paso, y: y + 0.055, texto: f.etiqueta, izq: true });
+    rotular(f, meses(f.desde), meses(f.hasta), y);
   });
-  for (let m = ini - (ini % 12) + 12; m <= fin; m += 12) { // marcas de año: columna de puntos finos y su rótulo
+  enCurso.forEach((f, j) => {                               // lo que se está haciendo: meses cursados + estela que avanza
+    const y = h / 2 - (filas.length + j + 0.5) * (h / nFilas), d = meses(f.desde), t = Math.min(punto * 2.1, paso * px * 0.8);
+    for (let m = d; m <= hoy; m++) L.punto(x0 + (m - ini + 0.5) * paso, y, 0, t);
+    for (let k = 1; k <= FUTURO * 3; k++) { L.punto(x0 + (hoy - ini + 0.8 + k / 3) * paso, y, 0, t * (1 - k / (FUTURO * 3 + 4))); L.latir(k); }
+    rotular(f, d, hoy + FUTURO, y, ' · en curso');
+  });
+  for (let m = ini - (ini % 12) + 12; m <= Math.min(fin, hoy); m += 12) { // marcas de año: columna de puntos finos y su rótulo
     const x = x0 + (m - ini) * paso;
     for (let k = 0; k < 40; k++) L.punto(x, h / 2 - (k / 39) * h, 0, punto * 0.4);
     marcas.push({ x, y: -h / 2 - 0.06, texto: String(Math.floor(m / 12)) });
   }
-  return L.cerrar({ agit: 0.35, marcas, leyenda: `${total} meses de experiencia · 1 punto = 1 mes` });
+  return L.cerrar({ agit: 0.35, marcas, leyenda: `${total} meses de experiencia · 1 punto = 1 mes${enCurso.length ? ' · maestría en curso' : ''}` });
 }
 
 // 5. Constelación: una mini-galaxia por categoría, tamaño según cuántos proyectos tiene.

@@ -47,6 +47,9 @@ const VERT = `#version 300 es
 precision highp float;
 ${SIMPLEX}
 in vec3 aA; in vec3 aB; in float sA; in float sB; in float aSeed;
+in vec4 aCA; in vec4 aCB;  // color propio de cada punto (rgb) y cuánto pesa (a); 0 = usa la tinta general
+in float aFx;              // > 0: el punto late (lo que está "en proceso"); el valor es su desfase
+uniform float uClock;      // segundos, para los latidos
 uniform vec4 uRectA;      // cx, cy, alto (px), aspecto  -> dónde vive la figura A en pantalla
 uniform vec4 uRectB;
 uniform vec2 uView;       // tamaño del canvas en px CSS
@@ -67,12 +70,13 @@ uniform int   uModo;      // transición: 0 barrido izq→der, 1 radial desde el
 uniform float uVuelo;     // cuánto se "sueltan" los puntos en pleno viaje (px)
 uniform float uEmpuje;    // fuerza de repulsión del puntero
 uniform float uRoll;      // ángulo acumulado de las figuras con giro = 2 (rotación en el plano)
-out float vTam; out float vLuz;
+out float vTam; out float vLuz; out vec4 vCol;
 
 vec3 rotY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}
 vec3 gira(vec3 p,float g){
-  if(g>1.5){ float c=cos(uRoll),s=sin(uRoll); return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z); } // giro 2: en el plano (engranajes, ruedas)
-  vec3 q=rotY(p,uYaw*g); float a=0.38*g,c=cos(a),s=sin(a);                                  // giro 1: 3D con el scroll y el puntero
+  if(g>1.5&&g<2.5){ float c=cos(uRoll),s=sin(uRoll); return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z); } // giro 2: en el plano (engranajes, ruedas)
+  float cont=g>2.5?1.0:0.0, k=min(g,1.0);                                                   // giro 3: 3D que además rota solo
+  vec3 q=rotY(p,uYaw*k+uRoll*cont); float a=0.38*k,c=cos(a),s=sin(a);                        // giro 1: 3D con el scroll y el puntero
   return vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c);
 }
 vec2 aPantalla(vec3 p,vec4 r){return r.xy+vec2(p.x,-p.y)*r.z;}
@@ -114,10 +118,11 @@ void main(){
   }
 
   // 5) Tamaño: lo de atrás se ve más chico en las figuras que giran.
-  float za=(uSpin.x>0.0&&uSpin.x<1.5)?clamp(0.62+ga.z*1.25,0.28,1.15):1.0;
-  float zb=(uSpin.y>0.0&&uSpin.y<1.5)?clamp(0.62+gb.z*1.25,0.28,1.15):1.0;
+  float za=((uSpin.x>0.0&&uSpin.x<1.5)||uSpin.x>2.5)?clamp(0.62+ga.z*1.25,0.28,1.15):1.0;
+  float zb=((uSpin.y>0.0&&uSpin.y<1.5)||uSpin.y>2.5)?clamp(0.62+gb.z*1.25,0.28,1.15):1.0;
   float tam=mix(sA*za,sB*zb,t)*(1.0-0.3*temp);
-  vTam=tam*uDpr; vLuz=mix(za,zb,t);
+  if(aFx>0.0){ float o=0.5+0.5*sin(uClock*3.6-aFx*0.7); tam*=mix(1.0,0.3+0.95*o,t); }
+  vTam=tam*uDpr; vLuz=mix(za,zb,t); vCol=mix(aCA,aCB,t);
   gl_PointSize=vTam;
   gl_Position=vTam<0.05?vec4(2.0,2.0,2.0,1.0):vec4(p.x/uView.x*2.0-1.0,1.0-p.y/uView.y*2.0,0.0,1.0);
 }`;
@@ -125,14 +130,15 @@ void main(){
 const FRAG = `#version 300 es
 precision mediump float;
 uniform vec3 uTinta; uniform vec3 uAcento; uniform float uAcentoMezcla;
-in float vTam; in float vLuz; out vec4 salida;
+in float vTam; in float vLuz; in vec4 vCol; out vec4 salida;
 void main(){
   float d=length(gl_PointCoord-0.5);
   float aa=1.0/max(vTam,1.0);
   float a=1.0-smoothstep(0.5-aa,0.5,d);
   if(a<=0.0) discard;
   vec3 c=mix(uTinta,uAcento,uAcentoMezcla*clamp(vLuz-0.4,0.0,1.0));
-  salida=vec4(c,a);
+  c=mix(c,vCol.rgb,vCol.a);
+  salida=vec4(c*a,a);
 }`;
 
 function compilar(gl, tipo, src) {
@@ -178,15 +184,23 @@ export function crearParticulas(canvas, opciones = {}) {
   const sA = new Float32Array(NMAX), sB = new Float32Array(NMAX), semilla = new Float32Array(NMAX);
   for (let i = 0; i < NMAX; i++) semilla[i] = Math.random();
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-  const buf = (datos, nombre, comps, dinamico = true) => {
+  const buf = (datos, nombre, comps, dinamico = true, tipo = gl.FLOAT, normalizado = false) => {
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, datos, dinamico ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, nombre);
-    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, comps, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, comps, tipo, normalizado, 0, 0);
     return { b, datos };
   };
   const bA = buf(aA, 'aA', 3), bB = buf(aB, 'aB', 3), bSA = buf(sA, 'sA', 1), bSB = buf(sB, 'sB', 1);
   buf(semilla, 'aSeed', 1, false);
+  const cA = new Uint8Array(NMAX * 4), cB = new Uint8Array(NMAX * 4), fx = new Float32Array(NMAX);
+  const bCA = buf(cA, 'aCA', 4, true, gl.UNSIGNED_BYTE, true), bCB = buf(cB, 'aCB', 4, true, gl.UNSIGNED_BYTE, true), bFx = buf(fx, 'aFx', 1);
+  // Carga color y latido de una figura en B (si la figura no trae, quedan en cero).
+  const ponerExtras = (forma) => {
+    cB.fill(0); if (forma.color) cB.set(forma.color.subarray(0, Math.min(forma.color.length, cB.length)));
+    fx.fill(0); if (forma.fx) fx.set(forma.fx.subarray(0, Math.min(forma.fx.length, fx.length)));
+  };
+  const subirExtras = () => { subir(bCA); subir(bCB); subir(bFx); };
   const subir = (o) => { gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o.datos); };
 
   gl.enable(gl.BLEND);
@@ -207,7 +221,7 @@ export function crearParticulas(canvas, opciones = {}) {
   const puntero = { x: -9999, y: -9999, fuerza: 0, objetivo: 0 };
   const pulso = { x: 0, y: 0, edad: 99 };
   let formaB = null, ultimoCrear = null, alCambiar = () => {};
-  let roll = 0;
+  let roll = 0, reloj = 0;
   // Parámetros que se pueden cambiar en vivo (ver laboratorio.html). Valores por defecto = los de la página.
   const par = {
     duracion: 2.4,     // s que tarda la onda en recorrer la figura
@@ -258,6 +272,7 @@ export function crearParticulas(canvas, opciones = {}) {
       aA[i * 3 + 1] = -((ya + (yb - ya) * t) - rb.cy) / rb.h;
       aA[i * 3 + 2] += (aB[i * 3 + 2] - aA[i * 3 + 2]) * t;
       sA[i] += (sB[i] - sA[i]) * t;
+      for (let k = i * 4; k < i * 4 + 4; k++) cA[k] += (cB[k] - cA[k]) * t;
     }
     if (mezcla >= 0.5) { agit[0] = agit[1]; usaTemp[0] = usaTemp[1]; spin[0] = spin[1]; }
   }
@@ -266,10 +281,12 @@ export function crearParticulas(canvas, opciones = {}) {
     ultimoCrear = { el, crear };
     const r = rectDe(el);
     const forma = crear(N, r.a, r.h, conf.punto * par.tam);
+    const primera = !elB;
     if (elB) { congelar(); elA = elB; } else { aA.set(forma.pos); sA.fill(0); elA = el; }
+    ponerExtras(forma); if (primera) cA.set(cB);
     elB = el; formaB = forma;
     aB.set(forma.pos); sB.set(forma.tam);
-    subir(bA); subir(bB); subir(bSA); subir(bSB);
+    subir(bA); subir(bB); subir(bSA); subir(bSB); subirExtras();
     agit[1] = forma.agit; usaTemp[1] = par.forzarTemp ? 1 : forma.temp; spin[1] = forma.giro;
     mezcla = reducido ? 1 : 0;
     alCambiar(forma, el);
@@ -288,7 +305,8 @@ export function crearParticulas(canvas, opciones = {}) {
       const r = rectDe(ultimoCrear.el);
       const f = ultimoCrear.crear(N, r.a, r.h, conf.punto * par.tam);
       aA.set(f.pos); aB.set(f.pos); sA.set(f.tam); sB.set(f.tam);
-      subir(bA); subir(bB); subir(bSA); subir(bSB);
+      ponerExtras(f); cA.set(cB);
+      subir(bA); subir(bB); subir(bSA); subir(bSB); subirExtras();
       elA = elB = ultimoCrear.el; mezcla = 1; formaB = f;
       if (reducido) dibujar();
     }, 220);
@@ -316,7 +334,7 @@ export function crearParticulas(canvas, opciones = {}) {
     gl.uniform3f(U.uPuntero, puntero.x, puntero.y, puntero.fuerza);
     gl.uniform4f(U.uPulso, pulso.x, pulso.y, pulso.edad, pulso.edad < 3 ? 1 : 0);
     gl.uniform1f(U.uBanda, par.banda); gl.uniform1i(U.uModo, par.modo); gl.uniform1f(U.uVuelo, par.vuelo);
-    gl.uniform1f(U.uEmpuje, par.empuje); gl.uniform1f(U.uRadio, par.radio); gl.uniform1f(U.uRoll, roll);
+    gl.uniform1f(U.uEmpuje, par.empuje); gl.uniform1f(U.uRadio, par.radio); gl.uniform1f(U.uRoll, roll); gl.uniform1f(U.uClock, reloj);
     gl.drawArrays(gl.POINTS, 0, N);
   }
 
@@ -327,7 +345,7 @@ export function crearParticulas(canvas, opciones = {}) {
     const dy = scrollY - scrollPrev; scrollPrev = scrollY;
     velScroll += (Math.min(80, Math.abs(dy)) - velScroll) * Math.min(1, dt * 6);
     gl.uniform1f(U.uRespira, par.respira + velScroll * 0.55);   // el scroll agita la nube
-    roll += dt * par.giroPlano;
+    roll += dt * par.giroPlano; reloj += dt;
     const yawObj = yawPuntero + (scrollY / innerHeight) * 1.1 + Math.sin(fase * 1.7) * 0.12;
     yaw += (yawObj - yaw) * Math.min(1, dt * 3);
     puntero.fuerza += (puntero.objetivo - puntero.fuerza) * Math.min(1, dt * 5);
@@ -353,7 +371,8 @@ export function crearParticulas(canvas, opciones = {}) {
     if (conTransicion) { irA(el, crear); return; }
     const r = rectDe(el), f = crear(N, r.a, r.h, conf.punto * par.tam);
     aA.set(f.pos); aB.set(f.pos); sA.set(f.tam); sB.set(f.tam);
-    subir(bA); subir(bB); subir(bSA); subir(bSB);
+    ponerExtras(f); cA.set(cB);
+    subir(bA); subir(bB); subir(bSA); subir(bSB); subirExtras();
     elA = elB = el; mezcla = 1; formaB = f; alCambiar(f, el);
     agit[0] = agit[1] = f.agit; spin[0] = spin[1] = f.giro; usaTemp[0] = usaTemp[1] = par.forzarTemp ? 1 : f.temp;
   }

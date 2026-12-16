@@ -28,7 +28,7 @@
   <main id="contenido">
     <!-- Cada .escenario es el "lugar" donde la nube de puntos toma forma (data-forma). -->
     <section id="inicio" class="portada">
-      <div class="escenario" data-forma="esfera"><p class="fig"></p></div>
+      <div class="escenario" data-forma="solido"><p class="fig"></p></div>
       <div class="portada-texto">
         <p class="sobre">Portafolio</p>
         <h1 id="h-nombre">Juan Pablo<br>Mosquera</h1>
@@ -41,7 +41,7 @@
       <div class="cab"><p class="num">01 · Perfil</p><h2>Tecnología para que <em>la vida</em> sea mejor</h2></div>
       <div class="dos">
         <div class="texto" id="perfil-texto"></div>
-        <div class="escenario" data-forma="texto"><p class="fig"></p></div>
+        <div class="escenario" data-forma="firma"><p class="fig"></p></div>
       </div>
       <ul class="datos" id="perfil-datos"></ul>
     </section>
@@ -54,7 +54,7 @@
 
     <section id="proyectos" class="sala">
       <div class="cab"><p class="num">03 · Proyectos</p><h2>Lo que he <em>construido</em></h2></div>
-      <div class="escenario ancho" data-forma="constelacion"><p class="fig"></p></div>
+      <div class="escenario ancho" data-forma="proyectos"><p class="fig"></p></div>
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar proyectos"></div>
       <div class="tarjetas" id="tarjetas"></div>
     </section>
@@ -64,7 +64,7 @@
       <div class="visor-fila">
         <div class="visor" id="visor" aria-live="polite"></div>
         <div>
-          <div class="escenario" data-forma="nudo"><p class="fig"></p></div>
+          <div class="escenario" data-forma="barras"><p class="fig"></p></div>
           <ul class="lista-modelos" id="lista-modelos"></ul>
         </div>
       </div>
@@ -77,13 +77,15 @@
     </section>
 
     <section id="certificados" class="sala">
-      <div class="cab"><p class="num">06 · Formación</p><h2>Certificados <em>verificables</em></h2></div>
+      <div class="cab"><p class="num">06 · Formación</p><h2>Certificados <em>que puedes abrir</em></h2></div>
       <div class="dos">
-        <div class="temp">
-          <div class="escenario" data-forma="reticula"><p class="fig"></p></div>
-          <label for="temperatura" class="temp-eti">Temperatura <output id="temp-valor">T = 0,08</output></label>
-          <input id="temperatura" type="range" min="0" max="100" value="8" aria-describedby="temp-ayuda">
-          <p class="nota" id="temp-ayuda">Mueve el control: la retícula se desordena con el ruido y vuelve a su forma al enfriarla.</p>
+        <div class="cert-columna">
+          <div class="escenario" data-forma="certificado">
+            <button class="ojo" id="ojo" type="button"></button>
+            <p class="fig"></p>
+          </div>
+          <p class="cert-nombre" id="cert-nombre" aria-live="polite"></p>
+          <p class="nota">Elige un certificado y se forma aquí. Pulsa el ojo para leerlo.</p>
         </div>
         <div>
           <div class="chips" id="cert-filtros" role="group" aria-label="Filtrar certificados"></div>

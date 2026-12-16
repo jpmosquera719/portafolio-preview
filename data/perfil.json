@@ -26,7 +26,8 @@
       "logros": [
         "Revisé el trabajo del equipo, documenté procesos, identifiqué qué automatizar y enseñé a los usuarios.",
         "Construí automatizaciones (RPA) con n8n y APIs; coordiné la captura de grandes volúmenes de datos con Claude Code e IA local (Whisper), con pruebas para verificar y completar la información."
-      ]
+      ],
+      "icono": "pantalla"
     },
     {
       "id": "mystore-dev",
@@ -41,7 +42,8 @@
         "Asistentes de IA para atender clientes por llamada y por chat (Vapi, ElevenLabs, n8n).",
         "MVP de un sistema web, clasificación automática de documentos con IA, tableros de métricas y un agente interno para consultar y registrar información.",
         "Integración por APIs y webhooks y de varios modelos de IA con OpenRouter; pruebas de los flujos y corrección de fallas."
-      ]
+      ],
+      "icono": "pantalla"
     },
     {
       "id": "colegio",
@@ -56,7 +58,8 @@
         "Enseñé educación física, tecnología, informática y robótica de segundo a quinto y de noveno a once; adapté Arduino y microcontroladores con Scratch a su nivel.",
         "Planeación por proyectos (ABP): juegos en Scratch para eventos, planos en 3D para gestionar recursos y gestión ante la alcaldía para el parque.",
         "Ofimática (Word, PowerPoint, Excel), software educativo y mantenimiento de los computadores; grabación y edición de video de eventos."
-      ]
+      ],
+      "icono": "libro"
     },
     {
       "id": "cda",
@@ -69,7 +72,8 @@
       "periodo": "02/2021 – 12/2022",
       "logros": [
         "Soporte técnico de equipos de cómputo: diagnóstico, reparación, formateo, instalación de programas y mantenimiento preventivo; apoyo a usuarios con Excel."
-      ]
+      ],
+      "icono": "llave"
     },
     {
       "id": "parcela",
@@ -80,7 +84,8 @@
       "desde": "2020-06",
       "hasta": "2021-12",
       "periodo": "06/2020 – 12/2021",
-      "logros": []
+      "logros": [],
+      "icono": "pala"
     }
   ],
   "proyectos": [
@@ -133,14 +138,15 @@
         "Blender"
       ],
       "imagenes": [],
-      "modelo": "",
+      "modelo": "assets/models/ilustrativo-barras.glb",
       "video": {
         "youtube": "",
         "local": ""
       },
       "pdf": "",
       "destacado": false,
-      "sketchfab": "d8f164ac3e304817b44ab38b9da4c5cd"
+      "sketchfab": "d8f164ac3e304817b44ab38b9da4c5cd",
+      "ilustrativo": true
     },
     {
       "id": "holomedios",
@@ -305,19 +311,22 @@
       "nombre": "Bootcamp de Inteligencia Artificial — nivel básico",
       "entidad": "Talento Tech · MinTIC · U. Tecnológica de Pereira",
       "fecha": "2026-05",
-      "archivo": "assets/docs/talento-tech-bootcamp-ia.pdf"
+      "archivo": "assets/docs/talento-tech-bootcamp-ia.pdf",
+      "vista": "assets/img/certs/talento-tech-bootcamp-ia.webp"
     },
     {
       "nombre": "Diseño de Soluciones de Internet de las Cosas",
       "entidad": "SENA",
       "fecha": "2026-04",
-      "archivo": "assets/docs/sena-iot.pdf"
+      "archivo": "assets/docs/sena-iot.pdf",
+      "vista": "assets/img/certs/sena-iot.webp"
     },
     {
       "nombre": "Controladores Lógicos Programables PLC I",
       "entidad": "SENA",
       "fecha": "2026-04",
-      "archivo": "assets/docs/sena-plc-i.pdf"
+      "archivo": "assets/docs/sena-plc-i.pdf",
+      "vista": "assets/img/certs/sena-plc-i.webp"
     },
     {
       "nombre": "Introduction to Parametric Design in Fusion 360 (15 h)",
@@ -335,20 +344,23 @@
       "nombre": "Webinar: Introduction to Bionic Prostheses",
       "entidad": "P4H Bionics Academy",
       "fecha": "2025-07",
-      "archivo": "assets/docs/p4h-webinar-protesis-bionicas.pdf"
+      "archivo": "assets/docs/p4h-webinar-protesis-bionicas.pdf",
+      "vista": "assets/img/certs/p4h-webinar-protesis-bionicas.webp"
     },
     {
       "nombre": "Prueba de Suficiencia en Idioma Extranjero — inglés B1",
       "entidad": "Universidad del Cauca",
       "fecha": "2025-10",
-      "archivo": "assets/docs/psi-ingles-b1.pdf"
+      "archivo": "assets/docs/psi-ingles-b1.pdf",
+      "vista": "assets/img/certs/psi-ingles-b1.webp"
     },
     {
       "nombre": "Excel Básico",
       "entidad": "Platzi",
       "fecha": "2026-10",
       "archivo": "assets/docs/platzi-excel-basico.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-excel-basico.webp"
     },
     {
       "nombre": "Gestión de Documentos Digitales con Microsoft Word",
@@ -369,42 +381,48 @@
       "entidad": "Platzi",
       "fecha": "2026-08",
       "archivo": "assets/docs/platzi-computacion-basica.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-computacion-basica.webp"
     },
     {
       "nombre": "Fundamentos de Ingeniería de Software",
       "entidad": "Platzi",
       "fecha": "2026-08",
       "archivo": "assets/docs/platzi-ingenieria-software.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-ingenieria-software.webp"
     },
     {
       "nombre": "Funciones Matemáticas para Data Science e IA",
       "entidad": "Platzi",
       "fecha": "2026-09",
       "archivo": "assets/docs/platzi-funciones-matematicas.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-funciones-matematicas.webp"
     },
     {
       "nombre": "Cálculo Diferencial para Data Science e IA",
       "entidad": "Platzi",
       "fecha": "2026-09",
       "archivo": "assets/docs/platzi-calculo-diferencial.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-calculo-diferencial.webp"
     },
     {
       "nombre": "Fundamentos de Matemáticas",
       "entidad": "Platzi",
       "fecha": "2026-09",
       "archivo": "assets/docs/platzi-fundamentos-matematicas.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-fundamentos-matematicas.webp"
     },
     {
       "nombre": "Lenguaje y Notación Matemática",
       "entidad": "Platzi",
       "fecha": "2026-09",
       "archivo": "assets/docs/platzi-notacion-matematica.pdf",
-      "verificar": "https://platzi.com/p/jpmosquera/"
+      "verificar": "https://platzi.com/p/jpmosquera/",
+      "vista": "assets/img/certs/platzi-notacion-matematica.webp"
     }
   ],
   "competencias": [
@@ -474,6 +492,16 @@
     {
       "idioma": "Inglés",
       "nivel": "B1 certificado (PSI, U. del Cauca, oct. 2025)"
+    }
+  ],
+  "estudios_en_curso": [
+    {
+      "titulo": "Máster Universitario en Tecnología Educativa y Competencias Digitales",
+      "org": "UNIR",
+      "desde": "2026-10",
+      "periodo": "10/2026 – en curso",
+      "corto": "Maestría · UNIR",
+      "icono": "birrete"
     }
   ]
 }
