@@ -125,7 +125,7 @@ export function lineaTiempo(N, a, px, { filas, enCurso = [], punto = 2 } = {}) {
   const w = a * 0.92, h = 0.8, span = Math.max(1, fin - ini + 1);
   const paso = Math.min(w / span, h / (nFilas + 0.5));
   const x0 = -(span * paso) / 2;
-  let total = 0;
+  const trabajados = new Set(); // meses distintos (dos cargos a la vez no cuentan doble)
   const marcas = [];
   // El rótulo va sobre la fila; si la fila queda muy a la derecha se alinea por su final, para no salirse.
   function rotular(f, d, h2, y, extra = '') {
@@ -134,21 +134,23 @@ export function lineaTiempo(N, a, px, { filas, enCurso = [], punto = 2 } = {}) {
   }
   filas.forEach((f, k) => {
     const y = h / 2 - (k + 0.5) * (h / nFilas);
-    for (let m = meses(f.desde); m <= meses(f.hasta); m++) { L.punto(x0 + (m - ini + 0.5) * paso, y, 0, Math.min(punto * 2.1, paso * px * 0.8)); total++; }
+    for (let m = meses(f.desde); m <= meses(f.hasta); m++) { L.punto(x0 + (m - ini + 0.5) * paso, y, 0, Math.min(punto * 2.1, paso * px * 0.8)); trabajados.add(m); }
     rotular(f, meses(f.desde), meses(f.hasta), y);
   });
   enCurso.forEach((f, j) => {                               // lo que se está haciendo: meses cursados + estela que avanza
     const y = h / 2 - (filas.length + j + 0.5) * (h / nFilas), d = meses(f.desde), t = Math.min(punto * 2.1, paso * px * 0.8);
-    for (let m = d; m <= hoy; m++) L.punto(x0 + (m - ini + 0.5) * paso, y, 0, t);
-    for (let k = 1; k <= FUTURO * 3; k++) { L.punto(x0 + (hoy - ini + 0.8 + k / 3) * paso, y, 0, t * (1 - k / (FUTURO * 3 + 4))); L.latir(k); }
-    rotular(f, d, hoy + FUTURO, y, ' · en curso');
+    const r = L.r, grueso = paso * 1.25;
+    for (let m = d; m <= hoy; m++) for (let k = 0; k < 170; k++) { const an = r() * Math.PI * 2, q = Math.sqrt(r()) * grueso * 0.55; L.punto(x0 + (m - ini + 0.5) * paso + Math.cos(an) * q, y + Math.sin(an) * q, 0, punto * 1.15); } // meses ya cursados: macizos
+    for (let m = hoy + 1; m <= hoy + FUTURO; m++) for (let k = 0; k < 14; k++) { const an = (k / 14) * Math.PI * 2; L.punto(x0 + (m - ini + 0.5) * paso + Math.cos(an) * grueso * 0.42, y + Math.sin(an) * grueso * 0.42, 0, punto * 0.8); } // por construir: solo el contorno
+    for (let k = 0; k < 900; k++) { const m = k % 5 === 0 ? d + Math.floor(r() * (hoy - d + 1)) : hoy + (r() < 0.75 ? 0 : 1); L.punto(x0 + (m - ini + 0.5) * paso + (r() - 0.5) * grueso * 0.6, y + (r() - 0.5) * grueso * 0.6, 0, punto * (1.1 + r() * 0.8)); L.latir(-(0.001 + r())); } // energía que llega y construye
+    marcas.push({ x: x0 + (d - ini - 2.5) * paso, y, texto: f.etiqueta + ' · en curso', der: true, icono: f.icono }); // a la izquierda: la energía no lo tapa
   });
   for (let m = ini - (ini % 12) + 12; m <= Math.min(fin, hoy); m += 12) { // marcas de año: columna de puntos finos y su rótulo
     const x = x0 + (m - ini) * paso;
     for (let k = 0; k < 40; k++) L.punto(x, h / 2 - (k / 39) * h, 0, punto * 0.4);
     marcas.push({ x, y: -h / 2 - 0.06, texto: String(Math.floor(m / 12)) });
   }
-  return L.cerrar({ agit: 0.35, marcas, leyenda: `${total} meses de experiencia · 1 punto = 1 mes${enCurso.length ? ' · maestría en curso' : ''}` });
+  return L.cerrar({ agit: 0.35, marcas, leyenda: `${trabajados.size} meses trabajando · 1 punto = 1 mes en cada cargo${enCurso.length ? ' · maestría en curso' : ''}` });
 }
 
 // 5. Constelación: una mini-galaxia por categoría, tamaño según cuántos proyectos tiene.

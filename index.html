@@ -60,20 +60,29 @@
     </section>
 
     <section id="modelos" class="sala">
-      <div class="cab"><p class="num">04 · Modelos 3D</p><h2>Míralos <em>girar</em> en tiempo real</h2></div>
-      <div class="visor-fila">
-        <div class="visor" id="visor" aria-live="polite"></div>
-        <div>
-          <div class="escenario" data-forma="barras"><p class="fig"></p></div>
-          <ul class="lista-modelos" id="lista-modelos"></ul>
-        </div>
+      <div class="cab"><p class="num">04 · Modelos 3D</p><h2>Diseño con <em>profundidad</em></h2></div>
+      <div class="dos">
+        <div class="escenario" data-forma="barras"><p class="fig"></p></div>
+        <ul class="lista-modelos" id="lista-modelos"></ul>
       </div>
     </section>
 
     <section id="videos" class="sala">
-      <div class="cab"><p class="num">05 · Videos</p><h2>Animaciones y <em>recorridos</em></h2></div>
-      <div class="escenario ancho corto" data-forma="enjambre"><p class="fig"></p></div>
-      <div class="rejilla-videos" id="videos-rejilla"></div>
+      <div class="cab"><p class="num">05 · Videos</p><h2>Animaciones y <em>edición</em></h2></div>
+      <div class="vitrina-fila">
+        <div class="cert-columna">
+          <div class="escenario" data-forma="video">
+            <img class="nitida" alt="">
+            <button class="ojo" type="button" aria-label="Reproducir video"></button>
+            <p class="fig"></p>
+          </div>
+          <p class="cert-nombre" id="video-nombre" aria-live="polite"></p>
+        </div>
+        <div>
+          <div class="chips" id="video-filtros" role="group" aria-label="Filtrar videos"></div>
+          <ul class="videos-lista" id="videos-lista"></ul>
+        </div>
+      </div>
     </section>
 
     <section id="certificados" class="sala">
@@ -81,6 +90,7 @@
       <div class="dos">
         <div class="cert-columna">
           <div class="escenario" data-forma="certificado">
+            <img class="nitida" alt="">
             <button class="ojo" id="ojo" type="button"></button>
             <p class="fig"></p>
           </div>
@@ -98,13 +108,13 @@
     <section id="contacto" class="sala">
       <div class="cab"><p class="num">07 · Contacto</p><h2>Hablemos de <em>tu idea</em></h2></div>
       <div class="dos">
-        <div class="escenario" data-forma="hola"><p class="fig"></p></div>
+        <div class="escenario" data-forma="contacto"><p class="fig"></p></div>
         <ul class="contacto" id="contacto-lista"></ul>
       </div>
     </section>
   </main>
 
-  <footer class="pie"><p>© <span id="anio"></span> Juan Pablo Mosquera Pascuas · Hecho a mano, sin librerías de partículas.</p></footer>
+  <footer class="pie"><p>© <span id="anio"></span> Juan Pablo Mosquera Pascuas · Portafolio · versión de avance</p></footer>
 
   <dialog id="dlg" aria-label="Documento">
     <form method="dialog"><button class="cerrar" aria-label="Cerrar">✕</button></form>

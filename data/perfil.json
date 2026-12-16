@@ -6,12 +6,12 @@
     "ubicacion": "Medellín, Antioquia, Colombia",
     "correo": "jpmosquera@unicauca.edu.co",
     "linkedin": "https://www.linkedin.com/in/juanpablomosquerapascuas/",
-    "drive": "https://drive.google.com/drive/folders/1d1Y7wUqMGB9nWf-Uywd2UL3WEYTgxzbX",
     "resumen": [
       "Licenciado en Educación Física (Universidad del Cauca). Uso tecnología e inteligencia artificial para crear soluciones que mejoren la calidad de vida, automatizo tareas repetitivas y combino tecnología con movimiento humano.",
       "Durante más de tres años hice apoyo docente en una institución educativa, donde enseñé educación física, informática y robótica con aprendizaje por proyectos (ABP). Después trabajé como desarrollador y analista de automatizaciones con IA: con n8n, APIs y Claude Code creé agentes de voz, chatbots y tableros de métricas.",
-      "Desarrollo IoT con Arduino y ESP32 y diseño y animo en 3D con Blender, Fusion 360 y Adobe. Sigo formándome: bootcamp de IA del MinTIC, cursos del SENA en IoT y PLC y una Beca Premium del 90 % de la P4H Bionics Academy para diseñar prótesis biónicas."
-    ]
+      "Trabajo con IoT (Arduino y ESP32) y diseño y animo en 3D con Blender, Fusion 360 y Adobe. Sigo formándome: desde octubre de 2026 curso el Máster Universitario en Tecnología Educativa y Competencias Digitales (UNIR); además hice el bootcamp de IA del MinTIC, cursos del SENA en IoT y PLC y tengo una Beca Premium del 90 % de la P4H Bionics Academy para diseñar prótesis biónicas."
+    ],
+    "github": "https://github.com/jpmosquera719"
   },
   "experiencia": [
     {
@@ -100,13 +100,18 @@
         "Arduino",
         "IoT"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/proyectos/valvula-piscicultura-1.webp",
+        "assets/img/proyectos/valvula-piscicultura-2.webp",
+        "assets/img/proyectos/valvula-piscicultura-3.webp",
+        "assets/img/proyectos/valvula-piscicultura-4.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
         "local": ""
       },
-      "pdf": "",
+      "pdf": "assets/docs/proyectos/valvula-piscicultura.pdf",
       "destacado": true
     },
     {
@@ -119,13 +124,17 @@
         "Fusion 360",
         "Diseño paramétrico"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/proyectos/protesis-mano-1.webp",
+        "assets/img/proyectos/protesis-mano-2.webp",
+        "assets/img/proyectos/protesis-mano-3.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
         "local": ""
       },
-      "pdf": "",
+      "pdf": "assets/docs/proyectos/protesis-mano.pdf",
       "destacado": true
     },
     {
@@ -137,16 +146,19 @@
       "herramientas": [
         "Blender"
       ],
-      "imagenes": [],
-      "modelo": "assets/models/ilustrativo-barras.glb",
+      "imagenes": [
+        "assets/img/proyectos/parque-huerta-1.webp",
+        "assets/img/proyectos/parque-huerta-2.webp",
+        "assets/img/proyectos/parque-huerta-3.webp"
+      ],
+      "modelo": "",
       "video": {
         "youtube": "",
-        "local": ""
+        "local": "assets/videos/parque.mp4"
       },
-      "pdf": "",
+      "pdf": "assets/docs/proyectos/parque-huerta.pdf",
       "destacado": false,
-      "sketchfab": "d8f164ac3e304817b44ab38b9da4c5cd",
-      "ilustrativo": true
+      "sketchfab": "d8f164ac3e304817b44ab38b9da4c5cd"
     },
     {
       "id": "holomedios",
@@ -157,13 +169,18 @@
       "herramientas": [
         "Blender"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/proyectos/holomedios-1.webp",
+        "assets/img/proyectos/holomedios-2.webp",
+        "assets/img/proyectos/holomedios-3.webp",
+        "assets/img/proyectos/holomedios-4.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
-        "local": ""
+        "local": "assets/videos/holograma.mp4"
       },
-      "pdf": "",
+      "pdf": "assets/docs/proyectos/holomedios.pdf",
       "destacado": true
     },
     {
@@ -176,11 +193,13 @@
         "Blender",
         "Adobe"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/videos/clioscopio.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
-        "local": ""
+        "local": "assets/videos/clioscopio.mp4"
       },
       "pdf": "",
       "destacado": false
@@ -196,7 +215,10 @@
         "ESP32",
         "Blender"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/proyectos/hidroponia-1.webp",
+        "assets/img/proyectos/hidroponia-2.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
@@ -236,13 +258,15 @@
         "Polar H7",
         "GPS"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/proyectos/tesis-1.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
         "local": ""
       },
-      "pdf": "",
+      "pdf": "assets/docs/proyectos/tesis.pdf",
       "destacado": false
     },
     {
@@ -276,7 +300,9 @@
         "ElevenLabs",
         "OpenRouter"
       ],
-      "imagenes": [],
+      "imagenes": [
+        "assets/img/proyectos/ia-asistentes-1.webp"
+      ],
       "modelo": "",
       "video": {
         "youtube": "",
@@ -288,22 +314,116 @@
   ],
   "videos": [
     {
+      "titulo": "Esfera holográfica",
+      "detalle": "Holomedios · Blender · 41 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/holograma.mp4",
+      "poster": "assets/img/videos/holograma.webp"
+    },
+    {
+      "titulo": "Intro futurista vertical",
+      "detalle": "Blender · Premiere Pro · 10 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/intro-futurista.mp4",
+      "poster": "assets/img/videos/intro-futurista.webp"
+    },
+    {
+      "titulo": "Parque de entrenamiento escolar",
+      "detalle": "Recorrido en Blender · 26 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/parque.mp4",
+      "poster": "assets/img/videos/parque.webp"
+    },
+    {
       "titulo": "Introducción 3D — Clioscopio",
-      "detalle": "Blender · 12 s",
+      "detalle": "Blender · Adobe · 13 s",
+      "grupo": "3D",
       "youtube": "",
-      "local": ""
+      "local": "assets/videos/clioscopio.mp4",
+      "poster": "assets/img/videos/clioscopio.webp"
     },
     {
-      "titulo": "Holomedios — recreación vs. referencia",
-      "detalle": "Blender",
+      "titulo": "Render de producto: celular",
+      "detalle": "Blender · 20 s",
+      "grupo": "3D",
       "youtube": "",
-      "local": ""
+      "local": "assets/videos/celular.mp4",
+      "poster": "assets/img/videos/celular.webp"
     },
     {
-      "titulo": "Parque y huerta escolar",
-      "detalle": "Recorrido en Blender",
+      "titulo": "Animación de producto",
+      "detalle": "Blender · 19 s",
+      "grupo": "3D",
       "youtube": "",
-      "local": ""
+      "local": "assets/videos/pringles.mp4",
+      "poster": "assets/img/videos/pringles.webp"
+    },
+    {
+      "titulo": "Latas con salpicadura",
+      "detalle": "Blender · After Effects · 5 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/latas.mp4",
+      "poster": "assets/img/videos/latas.webp"
+    },
+    {
+      "titulo": "La Colombia que Soñamos",
+      "detalle": "Animación 3D · 118 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/colombia.mp4",
+      "poster": "assets/img/videos/colombia.webp"
+    },
+    {
+      "titulo": "Destino Cloud",
+      "detalle": "Animación 3D para creador de contenido · 15 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/destino-cloud.mp4",
+      "poster": "assets/img/videos/destino-cloud.webp"
+    },
+    {
+      "titulo": "Super Carrito",
+      "detalle": "Animación 3D · dropshipping · 6 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/super-carrito.mp4",
+      "poster": "assets/img/videos/super-carrito.webp"
+    },
+    {
+      "titulo": "Esfera de luces",
+      "detalle": "Blender · 7 s",
+      "grupo": "3D",
+      "youtube": "",
+      "local": "assets/videos/esfera.mp4",
+      "poster": "assets/img/videos/esfera.webp"
+    },
+    {
+      "titulo": "Pizzería San Marzano",
+      "detalle": "Edición de video y VFX · 55 s",
+      "grupo": "Video",
+      "youtube": "",
+      "local": "assets/videos/san-marzano.mp4",
+      "poster": "assets/img/videos/san-marzano.webp"
+    },
+    {
+      "titulo": "Afra Dance",
+      "detalle": "Edición de video y VFX · 61 s",
+      "grupo": "Video",
+      "youtube": "",
+      "local": "assets/videos/afra.mp4",
+      "poster": "assets/img/videos/afra.webp"
+    },
+    {
+      "titulo": "Entrenamiento",
+      "detalle": "Edición de video · 31 s",
+      "grupo": "Video",
+      "youtube": "",
+      "local": "assets/videos/bup.mp4",
+      "poster": "assets/img/videos/bup.webp"
     }
   ],
   "certificados": [

@@ -48,8 +48,8 @@ precision highp float;
 ${SIMPLEX}
 in vec3 aA; in vec3 aB; in float sA; in float sB; in float aSeed;
 in vec4 aCA; in vec4 aCB;  // color propio de cada punto (rgb) y cuánto pesa (a); 0 = usa la tinta general
-in float aFx;              // > 0: el punto late (lo que está "en proceso"); el valor es su desfase
-uniform float uClock;      // segundos, para los latidos
+in float aFx;              // < 0: punto de "energía" que viaja hacia la figura; -aFx es su desfase (0..1)
+uniform float uClock;      // segundos
 uniform vec4 uRectA;      // cx, cy, alto (px), aspecto  -> dónde vive la figura A en pantalla
 uniform vec4 uRectB;
 uniform vec2 uView;       // tamaño del canvas en px CSS
@@ -70,11 +70,12 @@ uniform int   uModo;      // transición: 0 barrido izq→der, 1 radial desde el
 uniform float uVuelo;     // cuánto se "sueltan" los puntos en pleno viaje (px)
 uniform float uEmpuje;    // fuerza de repulsión del puntero
 uniform float uRoll;      // ángulo acumulado de las figuras con giro = 2 (rotación en el plano)
-out float vTam; out float vLuz; out vec4 vCol;
+out float vTam; out float vLuz; out vec4 vCol; out float vAlfa;
 
 vec3 rotY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}
 vec3 gira(vec3 p,float g){
   if(g>1.5&&g<2.5){ float c=cos(uRoll),s=sin(uRoll); return vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z); } // giro 2: en el plano (engranajes, ruedas)
+  if(g>3.5){ vec3 v=rotY(p,0.34+sin(uClock*0.8)*0.24); return vec3(v.x,v.y*0.985-v.z*0.17,v.y*0.17+v.z*0.985); } // giro 4: se balancea
   float cont=g>2.5?1.0:0.0, k=min(g,1.0);                                                   // giro 3: 3D que además rota solo
   vec3 q=rotY(p,uYaw*k+uRoll*cont); float a=0.38*k,c=cos(a),s=sin(a);                        // giro 1: 3D con el scroll y el puntero
   return vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c);
@@ -96,7 +97,7 @@ void main(){
 
   // 2) Respiración: ruido continuo. Es lo que mantiene el movimiento una vez hay forma.
   vec3 base=mix(aA,aB,t);
-  vec3 q=vec3(base.xy*2.2+aSeed*3.0,uTime);
+  vec3 q=vec3(base.xy*1.6+aSeed*0.12,uTime);   // vecinos se mueven juntos: ondula, no vibra
   vec2 n=vec2(snoise(q),snoise(q+vec3(17.1,-9.3,4.7)));
   n+=0.5*vec2(snoise(q*2.03+3.1),snoise(q*2.03-7.7));
   float escala=mix(uRectA.z,uRectB.z,t);
@@ -118,11 +119,18 @@ void main(){
   }
 
   // 5) Tamaño: lo de atrás se ve más chico en las figuras que giran.
-  float za=((uSpin.x>0.0&&uSpin.x<1.5)||uSpin.x>2.5)?clamp(0.62+ga.z*1.25,0.28,1.15):1.0;
-  float zb=((uSpin.y>0.0&&uSpin.y<1.5)||uSpin.y>2.5)?clamp(0.62+gb.z*1.25,0.28,1.15):1.0;
+  float za=((uSpin.x>0.0&&uSpin.x<1.5)||(uSpin.x>2.5&&uSpin.x<3.5))?clamp(0.62+ga.z*1.25,0.28,1.15):1.0;
+  float zb=((uSpin.y>0.0&&uSpin.y<1.5)||(uSpin.y>2.5&&uSpin.y<3.5))?clamp(0.62+gb.z*1.25,0.28,1.15):1.0;
   float tam=mix(sA*za,sB*zb,t)*(1.0-0.3*temp);
-  if(aFx>0.0){ float o=0.5+0.5*sin(uClock*3.6-aFx*0.7); tam*=mix(1.0,0.3+0.95*o,t); }
-  vTam=tam*uDpr; vLuz=mix(za,zb,t); vCol=mix(aCA,aCB,t);
+  float entra=1.0;
+  if(aFx<0.0){                                   // energía: nace lejos, se acerca en espiral y se funde con la figura
+    float fase=fract(uClock*0.38-aFx), ang=aSeed*47.0+fase*2.4;
+    p+=vec2(cos(ang),sin(ang))*pow(1.0-fase,1.4)*(55.0+120.0*fract(aSeed*13.7))*t;
+    entra=smoothstep(0.0,0.3,fase)*(1.0-smoothstep(0.93,1.0,fase));
+  }
+  // Nada de puntos menores de ~2 px: al moverse titilan. Se dibujan a 2 px con menos opacidad.
+  vAlfa=clamp(tam*uDpr/2.0,0.0,1.0)*entra;
+  vTam=tam<=0.0?0.0:max(tam*uDpr,2.0); vLuz=mix(za,zb,t); vCol=mix(aCA,aCB,t);
   gl_PointSize=vTam;
   gl_Position=vTam<0.05?vec4(2.0,2.0,2.0,1.0):vec4(p.x/uView.x*2.0-1.0,1.0-p.y/uView.y*2.0,0.0,1.0);
 }`;
@@ -130,11 +138,11 @@ void main(){
 const FRAG = `#version 300 es
 precision mediump float;
 uniform vec3 uTinta; uniform vec3 uAcento; uniform float uAcentoMezcla;
-in float vTam; in float vLuz; in vec4 vCol; out vec4 salida;
+in float vTam; in float vLuz; in vec4 vCol; in float vAlfa; out vec4 salida;
 void main(){
   float d=length(gl_PointCoord-0.5);
-  float aa=1.0/max(vTam,1.0);
-  float a=1.0-smoothstep(0.5-aa,0.5,d);
+  float aa=1.4/max(vTam,1.0);
+  float a=(1.0-smoothstep(0.5-aa,0.5,d))*vAlfa;
   if(a<=0.0) discard;
   vec3 c=mix(uTinta,uAcento,uAcentoMezcla*clamp(vLuz-0.4,0.0,1.0));
   c=mix(c,vCol.rgb,vCol.a);
@@ -227,7 +235,7 @@ export function crearParticulas(canvas, opciones = {}) {
     duracion: 2.4,     // s que tarda la onda en recorrer la figura
     banda: 0.35,       // ancho del frente de onda
     modo: 0,           // 0 barrido, 1 radial, 2 aleatoria
-    respira: 2.4,      // px de "respiración" de cada punto (ruido simplex)
+    respira: 1.5,      // px de "respiración" de cada punto (ruido simplex)
     vuelo: 24,         // px extra de dispersión mientras viaja
     empuje: 1,         // fuerza del puntero
     radio: conf.celular ? 90 : 140, // radio de influencia del puntero (px)
@@ -344,7 +352,7 @@ export function crearParticulas(canvas, opciones = {}) {
     fase += dt * (0.06 * (1 + agit[1] * 0.12) + usaTemp[1] * temp * 0.5);
     const dy = scrollY - scrollPrev; scrollPrev = scrollY;
     velScroll += (Math.min(80, Math.abs(dy)) - velScroll) * Math.min(1, dt * 6);
-    gl.uniform1f(U.uRespira, par.respira + velScroll * 0.55);   // el scroll agita la nube
+    gl.uniform1f(U.uRespira, par.respira + velScroll * 0.22);   // el scroll agita la nube
     roll += dt * par.giroPlano; reloj += dt;
     const yawObj = yawPuntero + (scrollY / innerHeight) * 1.1 + Math.sin(fase * 1.7) * 0.12;
     yaw += (yawObj - yaw) * Math.min(1, dt * 3);

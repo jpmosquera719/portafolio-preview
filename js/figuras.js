@@ -56,20 +56,21 @@ export function firma(N, a, px, { img, punto = 2 } = {}) {
 }
 
 // PROYECTOS · 1) "Diseño 3D" con volumen: cara de adelante, cara de atrás y costados.
-export function texto3D(N, a, px, { texto = 'Diseño 3D', punto = 2 } = {}) {
+export function texto3D(N, a, px, { texto = 'Diseño 3D', punto = 2, giro = 4 } = {}) {
   const L = new Molde(N, a, 21), lineas = texto.split('\n');
   const [c, g] = lienzoDe(1100, lineas.length > 1 ? 760 : 320);
   g.font = '900 230px "Segoe UI", system-ui, sans-serif';
   const ancho = Math.max(...lineas.map((l) => g.measureText(l).width)), s = Math.min(230, (230 * 1000) / ancho);
   g.font = `900 ${s}px "Segoe UI", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   lineas.forEach((l, k) => g.fillText(l, c.width / 2, c.height / 2 + (k - (lineas.length - 1) / 2) * s * 1.1));
-  const fondo = 0.055;
-  muestrear(L, c, a, { punto, z: (r) => { const u = r(); return u < 0.58 ? { z: fondo, t: 1.1 } : u < 0.75 ? { z: -fondo, t: 0.55 } : { z: (r() - 0.5) * 2 * fondo, t: 0.5 }; } });
-  return L.cerrar({ agit: 0.35, giro: 1, leyenda: 'Diseño 3D' });
+  const fondo = 0.11;                                      // grosor de las letras
+  muestrear(L, c, a, { punto, caja: 0.8, z: (r) => { const u = r(); return u < 0.5 ? { z: fondo, t: 1.25 } : u < 0.66 ? { z: -fondo, t: 0.8 } : { z: (r() - 0.5) * 2 * fondo, t: 0.75 }; } });
+  if (!giro) for (let i = 0; i < L.i; i++) { L.pos[i * 3] += L.pos[i * 3 + 2] * 0.45; L.pos[i * 3 + 1] += L.pos[i * 3 + 2] * 0.3; } // en miniatura: profundidad fija
+  return L.cerrar({ agit: 0.25, giro, leyenda: 'Diseño 3D' });
 }
 
 // PROYECTOS · 2) Placa electrónica low poly (tipo Arduino), hecha con cajas y aros.
-export function placa(N, a, px, { punto = 2, giro = 1 } = {}) {
+export function placa(N, a, px, { punto = 2, giro = 4 } = {}) {
   const L = new Molde(N, a, 31), r = L.r;
   const S = Math.min(0.82, a * 0.78), INC = 0.62, c = Math.cos(INC), s = Math.sin(INC);
   const P = (u, v, w, t) => L.punto(u * S, (v * c + w * s) * S, (-v * s + w * c) * S, punto * t * 1.55); // placa inclinada hacia atrás
@@ -91,7 +92,7 @@ export function placa(N, a, px, { punto = 2, giro = 1 } = {}) {
   for (let i = 0; i < 13; i++) caja(-0.1 + i * 0.04, -0.285, 0.012, 0.012, 0.06, 0.1, 1.2);
   [[-0.24, -0.12], [-0.24, -0.23]].forEach(([x, y]) => { aro(x, y, 0.038, 0, 1); aro(x, y, 0.038, 0.085, 1.3); }); // condensadores
   [[-0.46, 0.3], [0.46, 0.3], [0.46, -0.3], [-0.2, -0.3]].forEach(([x, y]) => aro(x, y, 0.022, 0.002, 1.1));       // huecos de montaje
-  [[0.34, 0.14], [0.34, 0.09], [0.42, 0.14]].forEach(([x, y], k) => { for (let i = 0; i < 40; i++) { P(x + (r() - 0.5) * 0.03, y + (r() - 0.5) * 0.018, 0.012, 1.7); L.latir(1 + k * 3); } }); // LED que parpadean
+  [[0.34, 0.14], [0.34, 0.09], [0.42, 0.14]].forEach(([x, y]) => { for (let i = 0; i < 40; i++) { P(x + (r() - 0.5) * 0.03, y + (r() - 0.5) * 0.018, 0.012, 1.7); } }); // LED
   [[[-0.34, 0.17], [-0.22, 0.17], [-0.19, 0.14]], [[-0.14, 0.06], [-0.14, -0.02], [-0.09, -0.07]], [[0.34, -0.09], [0.42, -0.09], [0.42, -0.24]], [[0.2, 0.26], [0.2, 0.1], [0.14, -0.02]]]
     .forEach((pista) => pista.slice(1).forEach((q, i) => linea([...pista[i], 0.003], [...q, 0.003], 0.6)));
   return L.cerrar({ agit: 0.2, giro, leyenda: 'Electrónica e IoT · placa tipo Arduino' });
@@ -105,8 +106,7 @@ export function hojaBinaria(N, a, px, { punto = 2 } = {}) {
   g.beginPath(); g.moveTo(470, 20); g.lineTo(470, 150); g.lineTo(600, 150); g.stroke();
   g.font = '800 62px Consolas, "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let f = 0; f < 9; f++) for (let k = 0; k < 9; k++) { if (f < 2 && k > 6) continue; g.fillText(r() < 0.5 ? '0' : '1', 98 + k * 56, 105 + f * 74); }
-  const fase = Array.from({ length: 81 }, () => (r() < 0.22 ? 1 + r() * 8 : 0));              // algunos dígitos titilan
-  muestrear(L, c, a, { punto, fx: (x, y) => { const k = Math.round((x - 98) / 56), f = Math.round((y - 105) / 74); return x > 70 && x < 575 && y > 70 && y < 735 && k >= 0 && k < 9 && f >= 0 && f < 9 ? fase[f * 9 + k] : 0; } });
+  muestrear(L, c, a, { punto });
   return L.cerrar({ agit: 0.3, leyenda: 'Datos y estadística · 1 y 0' });
 }
 
@@ -123,15 +123,14 @@ export function bot(N, a, px, { punto = 2 } = {}) {
   caja(220, 440, 260, 70, 30);                                              // boca
   for (let x = 272; x < 460; x += 52) { g.beginPath(); g.moveTo(x, 440); g.lineTo(x, 510); g.stroke(); }
   g.font = '900 330px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('IA', 930, 370);
-  const ojo = (x, y) => Math.hypot(x - 250, y - 310) < 62 || Math.hypot(x - 450, y - 310) < 62;
-  muestrear(L, c, a, { punto, fx: (x, y) => (ojo(x, y) ? 1 : Math.hypot(x - 350, y - 60) < 40 ? 4 : 0) });
+  muestrear(L, c, a, { punto });
   return L.cerrar({ agit: 0.4, leyenda: 'IA y automatización' });
 }
 
 // PROYECTOS · "Todos": las cuatro figuras en fila.
 export function cuatroAreas(N, a, px, { punto = 2 } = {}) {
   const partes = [
-    ['Diseño 3D', (n, sa) => texto3D(n, sa, px, { texto: 'Diseño\n3D', punto: punto * 0.85 })],
+    ['Diseño 3D', (n, sa) => texto3D(n, sa, px, { texto: 'Diseño\n3D', punto: punto * 0.85, giro: 0 })],
     ['Electrónica e IoT', (n, sa) => placa(n, sa, px, { punto: punto * 0.7, giro: 0 })],
     ['Datos', (n, sa) => hojaBinaria(n, sa, px, { punto: punto * 0.85 })],
     ['IA y automatización', (n, sa) => bot(n, sa, px, { punto: punto * 0.85 })],
@@ -168,7 +167,7 @@ export function barras(N, a, px, { modelo, punto = 2 } = {}) {
   });
   const { ancho, fondo } = modelo.suelo;
   for (let i = 0; i < 2600; i++) P((r() - 0.5) * ancho, 0, (r() - 0.5) * fondo + 0.09, punto * 0.4);
-  return L.cerrar({ agit: 0.25, giro: 1, leyenda: 'Barras de parque · modelo ilustrativo' });
+  return L.cerrar({ agit: 0.25, giro: 4, leyenda: 'Barras de parque' });
 }
 
 // CERTIFICADOS · La imagen del certificado formada con puntos de color.
@@ -184,4 +183,21 @@ export function certificado(N, a, px, { img } = {}) {
     if (L.punto(-w / 2 + (k + 0.5) * paso, h / 2 - (f + 0.5) * (h / filas), 0, paso * px * 1.45)) L.pintar(d[i] * 0.95, d[i + 1] * 0.95, d[i + 2] * 0.95);
   }
   return L.cerrar({ agit: 0.12 });
+}
+
+// CONTACTO · Un ícono de trazo (mismo dibujo SVG de la tarjeta) formado con puntos.
+export function icono(N, a, px, { d, punto = 2 } = {}) {
+  const L = new Molde(N, a, 91), [c, g] = lienzoDe(600, 600);
+  g.scale(25, 25); g.lineWidth = 1.5; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(d));
+  muestrear(L, c, a, { punto, caja: 0.78 });
+  return L.cerrar({ agit: 0.4 });
+}
+
+// CONTACTO · La tarjeta que "se carga": borde y relleno; la onda de izquierda a derecha hace de barra.
+export function carga(N, a, px, { punto = 2 } = {}) {
+  const L = new Molde(N, a, 92), r = L.r, w = a * 0.98, hh = 0.9;
+  for (let i = 0; i < 2600; i++) { const u = i / 2600; L.punto(-w / 2 + u * w, hh / 2, 0, punto); L.punto(-w / 2 + u * w, -hh / 2, 0, punto); }
+  for (let i = 0; i < 260; i++) { const u = i / 260; L.punto(-w / 2, -hh / 2 + u * hh, 0, punto); L.punto(w / 2, -hh / 2 + u * hh, 0, punto); }
+  for (let i = 0; i < 6500; i++) L.punto((r() - 0.5) * w, (r() - 0.5) * hh, 0, punto * 0.6);
+  return L.cerrar({ agit: 0.35 });
 }
